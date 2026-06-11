@@ -1,0 +1,1748 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>World Cup 2026 Live</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#0d1117;color:#e6edf3;line-height:1.5}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+@keyframes slideIn{from{transform:translateY(-10px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes glow{0%,100%{box-shadow:0 0 4px #da3633}50%{box-shadow:0 0 12px #da3633}}
+
+/* HEADER */
+header{background:linear-gradient(135deg,#1a472a 0%,#2d8659 45%,#c8102e 100%);padding:18px 16px 14px;text-align:center;position:relative}
+header h1{font-size:1.45rem;font-weight:800;margin-bottom:5px;letter-spacing:-.3px}
+.clock-row{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font-size:.78rem;opacity:.93}
+.sync-badge{display:inline-flex;align-items:center;gap:5px;background:rgba(0,0,0,.3);border-radius:20px;padding:3px 10px;font-size:.7rem;cursor:pointer}
+.dot{width:7px;height:7px;border-radius:50%;background:#6e7681;display:inline-block;flex-shrink:0}
+.dot.g{background:#2ea043}.dot.r{background:#da3633;animation:pulse 1.2s infinite}.dot.y{background:#e3b341}
+
+/* CONTAINER & TABS */
+.container{max-width:780px;margin:0 auto;padding:10px 12px}
+.maintabs{display:flex;gap:5px;margin:10px 0 0;position:sticky;top:0;background:#0d1117;padding:7px 0;z-index:30}
+.maintab{flex:1;padding:9px 2px;background:#161b22;border:1px solid #30363d;border-radius:9px;color:#8b949e;font-size:.74rem;font-weight:700;cursor:pointer;text-align:center;transition:.15s}
+.maintab.active{background:#238636;border-color:#2ea043;color:#fff}
+.subtabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}
+.subtab{padding:5px 9px;background:#161b22;border:1px solid #30363d;border-radius:7px;color:#8b949e;font-size:.76rem;font-weight:600;cursor:pointer;transition:.15s}
+.subtab.active{background:#1f6feb;border-color:#388bfd;color:#fff}
+
+/* API BAR */
+.api-bar{background:#161b22;border:1px solid #21262d;border-radius:8px;padding:7px 11px;margin-bottom:8px;font-size:.73rem;color:#8b949e;display:flex;align-items:center;gap:8px}
+.api-bar span{flex:1}
+.api-bar button{padding:4px 9px;background:#21262d;border:1px solid #30363d;border-radius:5px;color:#e6edf3;font-size:.7rem;cursor:pointer;white-space:nowrap}
+
+/* SECTION TITLE */
+.section-title{font-size:.95rem;font-weight:700;margin:14px 0 8px;padding-left:9px;border-left:4px solid #2ea043;display:flex;align-items:center;gap:6px}
+.day-label{font-size:.72rem;color:#8b949e;font-weight:700;margin:12px 0 5px;text-transform:uppercase;letter-spacing:.5px}
+
+/* MATCH CARD */
+.match{background:#161b22;border:1px solid #21262d;border-radius:10px;padding:8px 10px;margin-bottom:5px;animation:slideIn .2s ease}
+.match.live{border-color:#da3633;animation:glow 2s infinite}
+.match.finished{opacity:.84}
+.match-main{display:flex;align-items:center;gap:7px}
+.mtime{font-size:.65rem;color:#8b949e;min-width:54px;text-align:center;line-height:1.35}
+.mtime .t{color:#e6edf3;font-weight:700;font-size:.78rem;display:block}
+.mtime .live-t{color:#da3633;font-weight:800;font-size:.73rem;display:block}
+.mteams{flex:1;display:flex;align-items:center;gap:5px}
+.side{display:flex;align-items:center;gap:4px;flex:1;font-weight:600;font-size:.8rem;min-width:0}
+.side.home{justify-content:flex-end;text-align:right}
+.side span.nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.flag{font-size:.95rem;flex-shrink:0}
+.winner{color:#2ea043}.loser{opacity:.45}
+.sbox{display:flex;align-items:center;gap:3px;flex-shrink:0}
+.sv{min-width:25px;height:26px;background:#21262d;border:1px solid #30363d;border-radius:5px;color:#e6edf3;text-align:center;font-size:.88rem;font-weight:700;display:flex;align-items:center;justify-content:center}
+.sv.api{border-color:#2ea043}.sv.lv{border-color:#da3633;animation:pulse 2s infinite}
+.ssep{color:#8b949e;font-weight:700;font-size:.8rem}
+.city{font-size:.56rem;color:#6e7681;min-width:40px;text-align:right;flex-shrink:0}
+
+/* MATCH DETAILS - scorers/cards */
+.match-details{margin-top:6px;padding-top:6px;border-top:1px solid #21262d;font-size:.7rem;display:none}
+.match-details.show{display:block}
+.detail-row{display:flex;gap:8px;margin-bottom:3px;align-items:flex-start}
+.detail-home{flex:1;text-align:right;color:#8b949e}
+.detail-away{flex:1;text-align:left;color:#8b949e}
+.detail-sep{width:30px;text-align:center;color:#30363d;flex-shrink:0}
+.goal-evt{color:#e6edf3}.card-y{color:#FFD700}.card-r{color:#f85149}
+.match-expand{text-align:center;font-size:.65rem;color:#388bfd;cursor:pointer;margin-top:4px;padding:2px}
+
+/* PREDICTION */
+.pred-row{display:flex;align-items:center;gap:6px;margin-top:6px;padding-top:6px;border-top:1px solid #21262d}
+.pred-row input{width:32px;height:28px;background:#0d1117;border:1px solid #388bfd;border-radius:5px;color:#e6edf3;text-align:center;font-size:.85rem;font-weight:700;-moz-appearance:textfield}
+.pred-row input::-webkit-outer-spin-button,.pred-row input::-webkit-inner-spin-button{-webkit-appearance:none}
+.pred-label{font-size:.65rem;color:#388bfd;text-align:center;flex:1}
+.pred-result{font-size:.68rem;text-align:center;flex:1}
+.pred-win{color:#2ea043}.pred-lose{color:#f85149}.pred-draw{color:#e3b341}
+
+/* BXH TABLE */
+table{width:100%;border-collapse:collapse;background:#161b22;border-radius:10px;overflow:hidden;margin-bottom:10px;font-size:.77rem}
+th{background:#21262d;padding:6px 3px;font-size:.64rem;color:#8b949e;text-transform:uppercase}
+td{padding:6px 3px;border-top:1px solid #21262d;text-align:center}
+td.tc{text-align:left}.tn{display:flex;align-items:center;gap:4px}
+.pts{font-weight:800;color:#2ea043}
+tr.q td{background:rgba(46,160,67,.08)}
+tr.q2 td{background:rgba(31,111,235,.08)}
+
+/* KO */
+.ko-match{background:#161b22;border:1px solid #21262d;border-radius:10px;padding:8px 10px;margin-bottom:5px}
+.ko-match.live{border-color:#da3633}
+.ko-head{display:flex;justify-content:space-between;font-size:.62rem;color:#8b949e;margin-bottom:5px;flex-wrap:wrap;gap:3px}
+.ko-teams{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.ko-side{flex:1;font-size:.78rem;font-weight:600}.ko-side.away{text-align:right}
+.now-badge{display:inline-block;background:#da3633;color:#fff;font-size:.58rem;font-weight:800;padding:1px 5px;border-radius:20px;animation:pulse 1.5s infinite}
+
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:12px}
+.stat-card{background:#161b22;border:1px solid #21262d;border-radius:10px;padding:11px;text-align:center}
+.stat-card .sv2{font-size:1.6rem;font-weight:800;color:#2ea043}
+.stat-card .sl{font-size:.68rem;color:#8b949e;margin-top:2px}
+.scorer-row{display:flex;align-items:center;background:#161b22;border:1px solid #21262d;border-radius:10px;padding:7px 10px;margin-bottom:4px;gap:8px}
+.srank{font-size:.95rem;font-weight:800;min-width:22px;color:#8b949e}
+.srank.g{color:#FFD700}.srank.s{color:#C0C0C0}.srank.b{color:#CD7F32}
+.sinfo{flex:1;min-width:0}
+.sname{font-weight:700;font-size:.83rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.steam{font-size:.68rem;color:#8b949e}
+.sgoals{font-size:1.1rem;font-weight:800;color:#2ea043;white-space:nowrap}
+.card-row{display:flex;align-items:center;background:#161b22;border:1px solid #21262d;border-radius:10px;padding:6px 10px;margin-bottom:4px;gap:7px}
+.yc{display:inline-block;width:10px;height:14px;background:#FFD700;border-radius:2px;vertical-align:middle}
+.rc{display:inline-block;width:10px;height:14px;background:#f85149;border-radius:2px;vertical-align:middle}
+
+/* MINI CHART */
+.form-bar{display:flex;gap:3px;margin-top:3px}
+.form-dot{width:16px;height:16px;border-radius:4px;font-size:.6rem;font-weight:800;display:flex;align-items:center;justify-content:center}
+.form-dot.W{background:#2ea043;color:#fff}
+.form-dot.D{background:#e3b341;color:#000}
+.form-dot.L{background:#f85149;color:#fff}
+
+/* TOAST */
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#238636;color:#fff;padding:9px 18px;border-radius:20px;font-size:.8rem;font-weight:600;z-index:999;animation:slideIn .3s ease;pointer-events:none;white-space:nowrap}
+
+/* PREDICT TAB */
+.pred-card{background:#161b22;border:1px solid #21262d;border-radius:10px;padding:10px 12px;margin-bottom:6px}
+.pred-card .teams{display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:.85rem;margin-bottom:6px}
+.pred-card .teams .vs{color:#8b949e;font-size:.72rem}
+.pred-card .pred-input-row{display:flex;align-items:center;justify-content:center;gap:8px}
+.pred-card input{width:36px;height:32px;background:#0d1117;border:1px solid #388bfd;border-radius:6px;color:#e6edf3;text-align:center;font-size:.9rem;font-weight:700;-moz-appearance:textfield}
+.pred-card input::-webkit-outer-spin-button,.pred-card input::-webkit-inner-spin-button{-webkit-appearance:none}
+.pred-card .match-time-small{font-size:.68rem;color:#8b949e;text-align:center;margin-bottom:5px}
+.pred-card .result-badge{text-align:center;margin-top:6px;font-size:.73rem;font-weight:700;padding:3px 8px;border-radius:6px;display:inline-block}
+.badge-correct{background:rgba(46,160,67,.2);color:#2ea043;border:1px solid #2ea043}
+.badge-wrong{background:rgba(248,81,73,.15);color:#f85149;border:1px solid #f85149}
+.badge-pending{background:rgba(139,148,158,.1);color:#8b949e;border:1px solid #30363d}
+
+/* FORM GUIDE */
+.form-section{background:#161b22;border:1px solid #21262d;border-radius:10px;padding:10px 12px;margin-bottom:6px}
+.form-section .team-header{display:flex;align-items:center;gap:6px;font-weight:700;font-size:.85rem;margin-bottom:6px}
+
+/* BUTTONS */
+.btn-primary{display:inline-block;padding:8px 18px;background:#1f6feb;border:none;border-radius:7px;color:#fff;font-weight:700;font-size:.8rem;cursor:pointer}
+.btn-danger{display:block;margin:16px auto;padding:9px 18px;background:#21262d;border:1px solid #30363d;border-radius:7px;color:#f85149;font-weight:600;cursor:pointer;font-size:.8rem}
+.sync-btn{display:block;margin:12px auto;padding:9px 22px;background:#1f6feb;border:none;border-radius:7px;color:#fff;font-weight:700;font-size:.8rem;cursor:pointer}
+
+
+
+/* SEARCH BAR */
+.search-wrap{position:relative;margin-bottom:10px}
+.search-input{width:100%;padding:9px 36px 9px 12px;background:#161b22;border:1px solid #30363d;border-radius:9px;color:#e6edf3;font-size:.82rem;outline:none}
+.search-input:focus{border-color:#388bfd}
+.search-clear{position:absolute;right:10px;top:50%;transform:translateY(-50%);color:#8b949e;cursor:pointer;font-size:.9rem;background:none;border:none;padding:2px 4px}
+
+/* COUNTDOWN */
+.countdown-banner{background:linear-gradient(135deg,rgba(26,71,42,.8),rgba(200,16,46,.3));border:1px solid rgba(200,16,46,.4);border-radius:12px;padding:12px 14px;margin-bottom:10px;text-align:center}
+.cd-label{font-size:.65rem;color:rgba(255,255,255,.7);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px}
+.cd-teams{font-size:.88rem;font-weight:800;margin-bottom:8px}
+.cd-units{display:flex;justify-content:center;gap:8px}
+.cd-unit{background:rgba(0,0,0,.3);border-radius:8px;padding:6px 10px;min-width:50px;text-align:center}
+.cd-num{font-size:1.4rem;font-weight:900;color:#fff;line-height:1;display:block}
+.cd-text{font-size:.55rem;color:rgba(255,255,255,.6);text-transform:uppercase;letter-spacing:.5px}
+.cd-live-now{font-size:1rem;font-weight:800;color:#da3633;animation:pulse 1s infinite}
+
+/* HEAD TO HEAD MODAL */
+.h2h-modal{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:300;display:flex;flex-direction:column;animation:fadeIn .15s ease}
+.h2h-box{background:#0d1117;flex:1;display:flex;flex-direction:column;overflow:hidden;max-width:780px;width:100%;margin:0 auto}
+.h2h-header{padding:14px;background:#161b22;border-bottom:1px solid #21262d;display:flex;align-items:center;gap:8px;flex-shrink:0}
+.h2h-close{margin-left:auto;background:rgba(255,255,255,.1);border:none;color:#fff;width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:.9rem}
+.h2h-body{flex:1;overflow-y:auto;padding:12px}
+.h2h-picker{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.h2h-pick-col{background:#161b22;border:1px solid #21262d;border-radius:10px;padding:10px}
+.h2h-pick-label{font-size:.65rem;color:#8b949e;font-weight:700;text-transform:uppercase;margin-bottom:6px}
+.h2h-pick-team{display:flex;align-items:center;gap:6px;padding:5px 6px;border-radius:7px;cursor:pointer;font-size:.78rem;font-weight:600}
+.h2h-pick-team:hover{background:#21262d}
+.h2h-pick-team.selected{background:rgba(31,111,235,.2);border:1px solid #388bfd}
+.h2h-result{background:#161b22;border:1px solid #21262d;border-radius:10px;padding:12px;margin-bottom:8px}
+.h2h-score-row{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.82rem;font-weight:700}
+.h2h-sep{color:#8b949e;font-size:.75rem}
+.h2h-stat-bar{display:flex;height:28px;border-radius:6px;overflow:hidden;margin:8px 0}
+.h2h-w{background:#2ea043;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:800;color:#fff;transition:width .4s}
+.h2h-d{background:#e3b341;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:800;color:#000}
+.h2h-l{background:#f85149;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:800;color:#fff}
+.h2h-wdl-label{display:flex;justify-content:space-between;font-size:.68rem;color:#8b949e;margin-bottom:3px}
+
+/* THIRD PLACE TABLE */
+.third-note{font-size:.65rem;color:#e3b341;background:rgba(227,179,65,.1);border:1px solid rgba(227,179,65,.3);border-radius:6px;padding:5px 8px;margin-bottom:8px}
+tr.third-q td{background:rgba(227,179,65,.08)}
+
+/* ===== FAVORITES ===== */
+.fav-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.fav-team-btn{background:#161b22;border:2px solid #21262d;border-radius:10px;padding:10px 6px;text-align:center;cursor:pointer;transition:.15s;position:relative}
+.fav-team-btn.selected{border-color:#da3633;background:rgba(218,54,51,.1)}
+.fav-team-btn .ft-flag{font-size:1.6rem;display:block;margin-bottom:3px}
+.fav-team-btn .ft-name{font-size:.65rem;font-weight:700;color:#e6edf3}
+.fav-team-btn .fav-heart{position:absolute;top:4px;right:6px;font-size:.7rem;display:none}
+.fav-team-btn.selected .fav-heart{display:block}
+.match.fav-match{border-color:#da3633!important;background:rgba(218,54,51,.06)!important}
+.fav-badge{display:inline-block;background:#da3633;color:#fff;font-size:.55rem;font-weight:800;padding:1px 5px;border-radius:10px;margin-left:4px;vertical-align:middle}
+.fav-schedule-item{background:#161b22;border:1px solid #21262d;border-radius:10px;padding:9px 12px;margin-bottom:6px}
+.fav-schedule-item.fav-live{border-color:#da3633}
+.fav-next-match{background:linear-gradient(135deg,rgba(218,54,51,.15),rgba(26,71,42,.2));border:1px solid #da3633;border-radius:10px;padding:12px;margin-bottom:12px;text-align:center}
+.fav-next-match .fn-label{font-size:.65rem;color:#da3633;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px}
+.fav-next-match .fn-teams{font-size:.95rem;font-weight:800;margin-bottom:3px}
+.fav-next-match .fn-meta{font-size:.7rem;color:#8b949e}
+/* ===== TEAM MODAL (squad) ===== */
+.squad-modal{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:300;display:flex;flex-direction:column;animation:fadeIn .15s ease}
+.squad-box{background:#0d1117;flex:1;display:flex;flex-direction:column;overflow:hidden;max-width:780px;width:100%;margin:0 auto}
+.squad-header{padding:16px 14px 10px;flex-shrink:0;position:relative}
+.squad-close{position:absolute;top:12px;right:12px;background:rgba(255,255,255,.1);border:none;color:#fff;font-size:1rem;width:28px;height:28px;border-radius:50%;cursor:pointer}
+.squad-flag{font-size:2.4rem;display:block;margin-bottom:4px}
+.squad-body{flex:1;overflow-y:auto;padding:0 12px 12px}
+.squad-tabs{display:flex;background:#161b22;border-bottom:1px solid #21262d;flex-shrink:0;margin-bottom:0}
+.squad-tab{flex:1;padding:9px 4px;font-size:.74rem;font-weight:700;color:#8b949e;cursor:pointer;text-align:center;border-bottom:2px solid transparent}
+.squad-tab.active{color:#e6edf3;border-bottom-color:#da3633}
+.pos-section{margin-bottom:14px}
+.pos-label{font-size:.65rem;font-weight:800;color:#8b949e;text-transform:uppercase;letter-spacing:.5px;padding:6px 0 5px;border-bottom:1px solid #21262d;margin-bottom:6px}
+.squad-player{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #0d1117}
+.sp-num{width:22px;height:22px;background:#21262d;border-radius:50%;font-size:.65rem;font-weight:800;display:flex;align-items:center;justify-content:center;color:#8b949e;flex-shrink:0}
+.sp-num.gk{background:#1f6feb;color:#fff}
+.sp-name{font-size:.82rem;font-weight:600;flex:1}
+.sp-club{font-size:.65rem;color:#8b949e}
+.sp-goals{font-size:.75rem;font-weight:700;color:#2ea043;white-space:nowrap}
+.formation-pitch{background:#1a472a;border-radius:10px;padding:14px 8px;margin-bottom:12px;position:relative;min-height:260px}
+.pitch-row{display:flex;justify-content:space-around;align-items:center;margin-bottom:10px}
+.pitch-player{text-align:center;min-width:52px}
+.pitch-player .pp-num{width:26px;height:26px;background:rgba(255,255,255,.15);border:2px solid rgba(255,255,255,.4);border-radius:50%;font-size:.65rem;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto 2px;color:#fff}
+.pitch-player .pp-num.gkp{background:rgba(255,215,0,.3);border-color:#FFD700}
+.pitch-player .pp-name{font-size:.55rem;color:#fff;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:52px}
+
+.empty{text-align:center;color:#6e7681;padding:24px;font-size:.8rem}
+footer{text-align:center;padding:14px;font-size:.65rem;color:#8b949e}
+
+/* ===== MODAL ===== */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:200;display:flex;flex-direction:column;animation:fadeIn .15s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal-box{background:#0d1117;flex:1;display:flex;flex-direction:column;overflow:hidden;max-width:780px;width:100%;margin:0 auto}
+.modal-header{background:linear-gradient(135deg,#1a472a,#2d8659 50%,#1a3a6b);padding:14px 14px 10px;flex-shrink:0}
+.modal-close{position:absolute;top:12px;right:12px;background:rgba(0,0,0,.4);border:none;color:#fff;font-size:1.1rem;width:30px;height:30px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:10}
+.modal-score-row{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:8px}
+.modal-team{text-align:center;flex:1}
+.modal-team .mflag{font-size:1.8rem;display:block;margin-bottom:2px}
+.modal-team .mname{font-size:.78rem;font-weight:700}
+.modal-score{font-size:2rem;font-weight:900;min-width:70px;text-align:center;background:rgba(0,0,0,.3);border-radius:10px;padding:4px 12px}
+.modal-score.live-s{color:#da3633}
+.modal-meta{text-align:center;font-size:.68rem;color:rgba(255,255,255,.7);margin-top:4px}
+.modal-tabs{display:flex;background:#161b22;border-bottom:1px solid #21262d;flex-shrink:0}
+.modal-tab{flex:1;padding:10px 4px;font-size:.76rem;font-weight:700;color:#8b949e;cursor:pointer;text-align:center;border-bottom:2px solid transparent;transition:.15s}
+.modal-tab.active{color:#e6edf3;border-bottom-color:#2ea043}
+.modal-body{flex:1;overflow-y:auto;padding:12px}
+
+/* Lineup */
+.lineup-wrap{display:flex;gap:10px}
+.lineup-col{flex:1;min-width:0}
+.lineup-col-title{font-size:.7rem;font-weight:800;color:#8b949e;text-transform:uppercase;margin-bottom:6px;padding-bottom:4px;border-bottom:1px solid #21262d}
+.formation-badge{display:inline-block;background:#21262d;border-radius:6px;padding:2px 8px;font-size:.72rem;color:#e3b341;font-weight:700;margin-bottom:8px}
+.player-item{display:flex;align-items:center;gap:6px;padding:5px 0;border-bottom:1px solid #161b22}
+.player-num{width:20px;height:20px;background:#21262d;border-radius:50%;font-size:.65rem;font-weight:800;display:flex;align-items:center;justify-content:center;color:#8b949e;flex-shrink:0}
+.player-num.gk{background:#1f6feb;color:#fff}
+.player-name{font-size:.78rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.player-pos{font-size:.6rem;color:#8b949e;margin-left:auto;flex-shrink:0}
+.sub-section{margin-top:10px}
+.sub-title{font-size:.65rem;color:#8b949e;font-weight:700;margin-bottom:5px;text-transform:uppercase}
+
+/* Stats bars */
+.stat-bar-row{margin-bottom:10px}
+.stat-bar-label{display:flex;justify-content:space-between;font-size:.72rem;margin-bottom:3px}
+.stat-bar-label span{font-weight:700}
+.stat-bar-label .stat-name{color:#8b949e;font-weight:400;text-align:center;flex:1}
+.stat-bar-track{display:flex;height:6px;border-radius:4px;overflow:hidden;background:#21262d;gap:2px}
+.stat-bar-h{background:#2ea043;border-radius:4px 0 0 4px;transition:width .4s}
+.stat-bar-a{background:#1f6feb;border-radius:0 4px 4px 0;margin-left:auto;transition:width .4s}
+
+/* Timeline */
+.timeline{position:relative;padding-left:0}
+.tl-item{display:flex;align-items:flex-start;gap:8px;margin-bottom:8px;font-size:.75rem}
+.tl-time{min-width:32px;text-align:right;font-weight:700;color:#8b949e;padding-top:1px}
+.tl-dot{width:8px;height:8px;border-radius:50%;background:#30363d;flex-shrink:0;margin-top:4px}
+.tl-dot.goal{background:#2ea043}
+.tl-dot.ycard{background:#FFD700}
+.tl-dot.rcard{background:#f85149}
+.tl-dot.sub{background:#388bfd}
+.tl-content{flex:1}
+.tl-content b{font-weight:700}
+.tl-team-h{color:#e6edf3}.tl-team-a{color:#e6edf3}
+.tl-away{margin-left:auto;text-align:right;direction:rtl}
+
+.loading-spin{text-align:center;padding:30px;color:#8b949e;font-size:.82rem}
+</style>
+</head>
+<body>
+<header>
+  <h1>⚽ World Cup 2026</h1>
+  <div class="clock-row">
+    <span id="clock">🇻🇳 --:--:--</span>
+    <span class="sync-badge" onclick="syncAPI()"><span id="sdot" class="dot"></span>&nbsp;<span id="stxt">Chưa đồng bộ</span></span>
+  </div>
+</header>
+
+<div class="container">
+  <div id="apiBar" class="api-bar">
+    <span id="apiBarTxt">⏳ Đang kết nối...</span>
+    <button onclick="showCfg()">⚙️ Key</button>
+  </div>
+  <div id="cfgBox" style="display:none;background:#161b22;border:1px solid #388bfd;border-radius:10px;padding:13px;margin-bottom:10px">
+    <p style="font-size:.78rem;color:#8b949e;margin-bottom:7px">🔑 API Key (api-football.com):</p>
+    <input id="keyInput" type="text" style="width:100%;padding:7px;background:#0d1117;border:1px solid #30363d;border-radius:5px;color:#e6edf3;font-size:.78rem;margin-bottom:7px">
+    <div style="display:flex;gap:7px">
+      <button onclick="saveKey()" style="flex:1;padding:7px;background:#238636;border:none;border-radius:5px;color:#fff;font-weight:700;cursor:pointer">💾 Lưu</button>
+      <button onclick="document.getElementById('cfgBox').style.display='none'" style="flex:1;padding:7px;background:#21262d;border:1px solid #30363d;border-radius:5px;color:#8b949e;cursor:pointer">Đóng</button>
+    </div>
+  </div>
+
+  <div class="maintabs">
+    <button class="maintab active" id="tab-upcoming" onclick="setView('upcoming')">🔴 Live</button>
+    <button class="maintab" id="tab-groups" onclick="setView('groups')">📊 Bảng</button>
+    <button class="maintab" id="tab-knockout" onclick="setView('knockout')">🏆 KO</button>
+    <button class="maintab" id="tab-stats" onclick="setView('stats')">🏅 Stats</button>
+    <button class="maintab" id="tab-predict" onclick="setView('predict')">🎯 Dự đoán</button>
+    <button class="maintab" id="tab-fav" onclick="setView('fav')">❤️ Yêu thích</button>
+  </div>
+
+  <div id="countdown-wrap"></div>
+  <div id="search-wrap" style="display:none" class="search-wrap"><input id="searchInput" class="search-input" placeholder="🔍 Tìm kiếm đội bóng..." oninput="onSearch(this.value)"><button class="search-clear" onclick="clearSearch()">✕</button></div>
+  <div id="content"><div class="empty">Đang tải...</div></div>
+  <button class="btn-danger" onclick="resetAll()">🗑️ Xóa kết quả thủ công</button>
+</div>
+<footer>World Cup 2026 · API-Football · Cập nhật mỗi 60s · Giờ VN (GMT+7)</footer>
+<div id="toastEl" style="display:none" class="toast"></div>
+<div id="modal" class="modal-overlay" style="display:none" onclick="closeModal(event)">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-header" style="position:relative">
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <div class="modal-score-row">
+        <div class="modal-team"><span class="mflag" id="mHFlag"></span><span class="mname" id="mHName"></span></div>
+        <div id="mScore" class="modal-score">- : -</div>
+        <div class="modal-team"><span class="mflag" id="mAFlag"></span><span class="mname" id="mAName"></span></div>
+      </div>
+      <div class="modal-meta" id="mMeta"></div>
+    </div>
+    <div class="modal-tabs">
+      <div class="modal-tab active" id="mtab-lineup" onclick="setMTab('lineup')">👥 Đội hình</div>
+      <div class="modal-tab" id="mtab-stats" onclick="setMTab('stats')">📊 Thống kê</div>
+      <div class="modal-tab" id="mtab-events" onclick="setMTab('events')">⚽ Diễn biến</div>
+    </div>
+    <div class="modal-body" id="mBody"><div class="loading-spin">⏳ Đang tải...</div></div>
+  </div>
+</div>
+
+<script>
+// ============ DATA ============
+var T={MEX:["Mexico","🇲🇽"],RSA:["Nam Phi","🇿🇦"],KOR:["Hàn Quốc","🇰🇷"],CZE:["Séc","🇨🇿"],CAN:["Canada","🇨🇦"],SUI:["Thụy Sĩ","🇨🇭"],QAT:["Qatar","🇶🇦"],BIH:["Bosnia","🇧🇦"],BRA:["Brazil","🇧🇷"],MAR:["Morocco","🇲🇦"],SCO:["Scotland","🏴󠁧󠁢󠁳󠁣󠁴󠁿"],HAI:["Haiti","🇭🇹"],USA:["Mỹ","🇺🇸"],PAR:["Paraguay","🇵🇾"],AUS:["Úc","🇦🇺"],TUR:["Thổ Nhĩ Kỳ","🇹🇷"],GER:["Đức","🇩🇪"],CIV:["Bờ Biển Ngà","🇨🇮"],ECU:["Ecuador","🇪🇨"],CUW:["Curaçao","🇨🇼"],NED:["Hà Lan","🇳🇱"],JPN:["Nhật Bản","🇯🇵"],SWE:["Thụy Điển","🇸🇪"],TUN:["Tunisia","🇹🇳"],BEL:["Bỉ","🇧🇪"],EGY:["Ai Cập","🇪🇬"],IRN:["Iran","🇮🇷"],NZL:["New Zealand","🇳🇿"],ESP:["Tây Ban Nha","🇪🇸"],URU:["Uruguay","🇺🇾"],CPV:["Cabo Verde","🇨🇻"],KSA:["Ả Rập Xê Út","🇸🇦"],FRA:["Pháp","🇫🇷"],SEN:["Senegal","🇸🇳"],NOR:["Na Uy","🇳🇴"],IRQ:["Iraq","🇮🇶"],ARG:["Argentina","🇦🇷"],AUT:["Áo","🇦🇹"],ALG:["Algeria","🇩🇿"],JOR:["Jordan","🇯🇴"],POR:["Bồ Đào Nha","🇵🇹"],COL:["Colombia","🇨🇴"],UZB:["Uzbekistan","🇺🇿"],COD:["CHDC Congo","🇨🇩"],ENG:["Anh","🏴󠁧󠁢󠁥󠁮󠁧󠁿"],CRO:["Croatia","🇭🇷"],GHA:["Ghana","🇬🇭"],PAN:["Panama","🇵🇦"]};
+var N2C={"Mexico":"MEX","South Africa":"RSA","Korea Republic":"KOR","Czech Republic":"CZE","Czechia":"CZE","Canada":"CAN","Switzerland":"SUI","Qatar":"QAT","Bosnia-Herzegovina":"BIH","Bosnia & Herzegovina":"BIH","Brazil":"BRA","Morocco":"MAR","Scotland":"SCO","Haiti":"HAI","United States":"USA","USA":"USA","Paraguay":"PAR","Australia":"AUS","Turkey":"TUR","Türkiye":"TUR","Germany":"GER","Ivory Coast":"CIV","Côte d'Ivoire":"CIV","Ecuador":"ECU","Curaçao":"CUW","Netherlands":"NED","Japan":"JPN","Sweden":"SWE","Tunisia":"TUN","Belgium":"BEL","Egypt":"EGY","Iran":"IRN","New Zealand":"NZL","Spain":"ESP","Uruguay":"URU","Cape Verde":"CPV","Saudi Arabia":"KSA","France":"FRA","Senegal":"SEN","Norway":"NOR","Iraq":"IRQ","Argentina":"ARG","Austria":"AUT","Algeria":"ALG","Jordan":"JOR","Portugal":"POR","Colombia":"COL","Uzbekistan":"UZB","DR Congo":"COD","Congo DR":"COD","England":"ENG","Croatia":"CRO","Ghana":"GHA","Panama":"PAN"};
+var GROUPS={A:["MEX","RSA","KOR","CZE"],B:["CAN","SUI","QAT","BIH"],C:["BRA","MAR","SCO","HAI"],D:["USA","PAR","AUS","TUR"],E:["GER","CIV","ECU","CUW"],F:["NED","JPN","SWE","TUN"],G:["BEL","EGY","IRN","NZL"],H:["ESP","URU","CPV","KSA"],I:["FRA","SEN","NOR","IRQ"],J:["ARG","AUT","ALG","JOR"],K:["POR","COL","UZB","COD"],L:["ENG","CRO","GHA","PAN"]};
+var GM=[["A1","2026-06-12T02:00","MEX","RSA","Mexico City"],["A2","2026-06-12T09:00","KOR","CZE","Guadalajara"],["A3","2026-06-18T23:00","CZE","RSA","Atlanta"],["A4","2026-06-19T08:00","MEX","KOR","Guadalajara"],["A5","2026-06-25T08:00","CZE","MEX","Mexico City"],["A6","2026-06-25T08:00","RSA","KOR","Monterrey"],["B1","2026-06-13T02:00","CAN","BIH","Toronto"],["B2","2026-06-14T02:00","QAT","SUI","San Francisco"],["B3","2026-06-19T02:00","SUI","BIH","Los Angeles"],["B4","2026-06-19T05:00","CAN","QAT","Vancouver"],["B5","2026-06-25T02:00","SUI","CAN","Vancouver"],["B6","2026-06-25T02:00","BIH","QAT","Seattle"],["C1","2026-06-14T05:00","BRA","MAR","New York"],["C2","2026-06-14T08:00","HAI","SCO","Boston"],["C3","2026-06-20T05:00","SCO","MAR","Boston"],["C4","2026-06-20T08:00","BRA","HAI","Philadelphia"],["C5","2026-06-25T05:00","SCO","BRA","Miami"],["C6","2026-06-25T05:00","MAR","HAI","Atlanta"],["D1","2026-06-13T08:00","USA","PAR","Los Angeles"],["D2","2026-06-13T11:00","AUS","TUR","Vancouver"],["D3","2026-06-20T02:00","USA","AUS","Seattle"],["D4","2026-06-20T11:00","TUR","PAR","San Francisco"],["D5","2026-06-26T09:00","TUR","USA","Los Angeles"],["D6","2026-06-26T09:00","PAR","AUS","San Francisco"],["E1","2026-06-15T00:00","GER","CUW","Houston"],["E2","2026-06-15T06:00","CIV","ECU","Philadelphia"],["E3","2026-06-21T03:00","GER","CIV","Toronto"],["E4","2026-06-21T07:00","ECU","CUW","Kansas City"],["E5","2026-06-26T03:00","ECU","GER","New York"],["E6","2026-06-26T03:00","CUW","CIV","Philadelphia"],["F1","2026-06-15T03:00","NED","JPN","Dallas"],["F2","2026-06-15T09:00","SWE","TUN","Monterrey"],["F3","2026-06-21T00:00","NED","SWE","Houston"],["F4","2026-06-21T11:00","TUN","JPN","Monterrey"],["F5","2026-06-26T06:00","JPN","SWE","Dallas"],["F6","2026-06-26T06:00","TUN","NED","Kansas City"],["G1","2026-06-16T02:00","BEL","EGY","Seattle"],["G2","2026-06-16T08:00","IRN","NZL","Los Angeles"],["G3","2026-06-22T02:00","BEL","IRN","Los Angeles"],["G4","2026-06-22T08:00","NZL","EGY","Vancouver"],["G5","2026-06-27T10:00","EGY","IRN","Seattle"],["G6","2026-06-27T10:00","NZL","BEL","Vancouver"],["H1","2026-06-15T23:00","ESP","CPV","Atlanta"],["H2","2026-06-16T05:00","KSA","URU","Miami"],["H3","2026-06-21T23:00","ESP","KSA","Atlanta"],["H4","2026-06-22T05:00","URU","CPV","Miami"],["H5","2026-06-27T07:00","CPV","KSA","Houston"],["H6","2026-06-27T07:00","URU","ESP","Guadalajara"],["I1","2026-06-17T02:00","FRA","SEN","New York"],["I2","2026-06-17T05:00","IRQ","NOR","Boston"],["I3","2026-06-23T04:00","FRA","IRQ","Philadelphia"],["I4","2026-06-23T07:00","NOR","SEN","New York"],["I5","2026-06-27T02:00","NOR","FRA","Boston"],["I6","2026-06-27T02:00","SEN","IRQ","Toronto"],["J1","2026-06-17T08:00","ARG","ALG","Kansas City"],["J2","2026-06-17T11:00","AUT","JOR","San Francisco"],["J3","2026-06-23T00:00","ARG","AUT","Dallas"],["J4","2026-06-23T10:00","JOR","ALG","San Francisco"],["J5","2026-06-28T09:00","ALG","AUT","Kansas City"],["J6","2026-06-28T09:00","JOR","ARG","Dallas"],["K1","2026-06-18T00:00","POR","COD","Houston"],["K2","2026-06-18T09:00","UZB","COL","Mexico City"],["K3","2026-06-24T00:00","POR","UZB","Houston"],["K4","2026-06-24T09:00","COL","COD","Guadalajara"],["K5","2026-06-28T06:30","COL","POR","Miami"],["K6","2026-06-28T06:30","COD","UZB","Atlanta"],["L1","2026-06-18T03:00","ENG","CRO","Dallas"],["L2","2026-06-18T06:00","GHA","PAN","Toronto"],["L3","2026-06-24T03:00","ENG","GHA","Boston"],["L4","2026-06-24T06:00","PAN","CRO","Toronto"],["L5","2026-06-28T04:00","PAN","ENG","New York"],["L6","2026-06-28T04:00","CRO","GHA","Philadelphia"]];
+var KO=[["M73","2026-06-29T02:00","Nhì A","Nhì B","r32","Los Angeles"],["M76","2026-06-30T00:00","Nhất C","Nhì F","r32","Houston"],["M74","2026-06-30T03:30","Nhất E","Hạng 3 (A/B/C/D/F)","r32","Boston"],["M75","2026-06-30T08:00","Nhất F","Nhì C","r32","Monterrey"],["M78","2026-07-01T00:00","Nhì E","Nhì I","r32","Dallas"],["M77","2026-07-01T04:00","Nhất I","Hạng 3 (C/D/F/G/H)","r32","New York"],["M79","2026-07-01T08:00","Nhất A","Hạng 3 (C/E/F/H/I)","r32","Mexico City"],["M80","2026-07-01T23:00","Nhất L","Hạng 3 (E/H/I/J/K)","r32","Atlanta"],["M82","2026-07-02T03:00","Nhất G","Hạng 3 (A/E/H/I/J)","r32","Seattle"],["M81","2026-07-02T07:00","Nhất D","Hạng 3 (B/E/F/I/J)","r32","San Francisco"],["M84","2026-07-03T02:00","Nhất H","Nhì J","r32","Los Angeles"],["M83","2026-07-03T06:00","Nhì K","Nhì L","r32","Toronto"],["M85","2026-07-03T10:00","Nhất B","Hạng 3 (E/F/G/I/J)","r32","Vancouver"],["M88","2026-07-04T01:00","Nhì D","Nhì G","r32","Dallas"],["M86","2026-07-04T05:00","Nhất J","Nhì H","r32","Miami"],["M87","2026-07-04T08:30","Nhất K","Hạng 3 (D/E/I/J/L)","r32","Kansas City"],["M90","2026-07-05T00:00","Thắng M75","Thắng M77","r16","Houston"],["M89","2026-07-05T04:00","Thắng M73","Thắng M74","r16","Philadelphia"],["M91","2026-07-06T03:00","Thắng M76","Thắng M78","r16","New York"],["M92","2026-07-06T07:00","Thắng M79","Thắng M80","r16","Mexico City"],["M93","2026-07-07T02:00","Thắng M83","Thắng M84","r16","Dallas"],["M94","2026-07-07T07:00","Thắng M81","Thắng M82","r16","Seattle"],["M95","2026-07-07T23:00","Thắng M86","Thắng M88","r16","Atlanta"],["M96","2026-07-08T03:00","Thắng M85","Thắng M87","r16","Vancouver"],["M97","2026-07-10T03:00","Thắng M89","Thắng M90","qf","Boston"],["M98","2026-07-11T02:00","Thắng M93","Thắng M94","qf","Los Angeles"],["M99","2026-07-12T04:00","Thắng M91","Thắng M92","qf","Miami"],["M100","2026-07-12T08:00","Thắng M95","Thắng M96","qf","Kansas City"],["M101","2026-07-15T02:00","Thắng M97","Thắng M98","sf","Dallas"],["M102","2026-07-16T02:00","Thắng M99","Thắng M100","sf","Atlanta"],["M103","2026-07-19T04:00","Thua M101","Thua M102","tp","Miami"],["M104","2026-07-20T02:00","Thắng M101","Thắng M102","final","New York"]];
+var KOR2={r32:"Vòng 32",r16:"Vòng 16",qf:"Tứ kết",sf:"Bán kết",tp:"Hạng 3",final:"🏆 Chung kết"};
+var DOW=["CN","T2","T3","T4","T5","T6","T7"];
+
+
+// ============ SQUAD DATA ============
+// Format: [number, name, club, goals_in_wc]
+// Formation: "4-3-3" etc
+var SQUADS = {
+MEX:{formation:"4-3-3",coach:"Javier Aguirre",players:[
+  {n:1,name:"Guillermo Ochoa",club:"Club América",pos:"GK"},{n:13,name:"Luis Malagón",club:"América",pos:"GK"},{n:23,name:"Julio González",club:"Chivas",pos:"GK"},
+  {n:2,name:"Jorge Sánchez",club:"Porto",pos:"DEF"},{n:3,name:"César Montes",club:"Monterrey",pos:"DEF"},{n:4,name:"Edson Álvarez",club:"West Ham",pos:"DEF"},{n:5,name:"Johan Vásquez",club:"Genoa",pos:"DEF"},{n:6,name:"Gerardo Arteaga",club:"Getafe",pos:"DEF"},{n:12,name:"Kevin Álvarez",club:"América",pos:"DEF"},
+  {n:7,name:"Luis Romo",club:"Cruz Azul",pos:"MID"},{n:8,name:"Erick Gutiérrez",club:"PSV",pos:"MID"},{n:14,name:"Andrés Guardado",club:"León",pos:"MID"},{n:16,name:"Héctor Herrera",club:"Houston",pos:"MID"},{n:18,name:"Uriel Antuna",club:"Cruz Azul",pos:"MID"},
+  {n:9,name:"Raúl Jiménez",club:"Fulham",pos:"FWD"},{n:10,name:"Alexis Vega",club:"Chivas",pos:"FWD"},{n:11,name:"Hirving Lozano",club:"PSV",pos:"FWD"},{n:19,name:"Henry Martín",club:"América",pos:"FWD"},{n:20,name:"Santiago Giménez",club:"Feyenoord",pos:"FWD"},{n:22,name:"Rodolfo Rotondi",club:"Chivas",pos:"FWD"}
+]},
+BRA:{formation:"4-3-3",coach:"Dorival Júnior",players:[
+  {n:1,name:"Alisson",club:"Liverpool",pos:"GK"},{n:12,name:"Ederson",club:"Man City",pos:"GK"},{n:23,name:"Weverton",club:"Palmeiras",pos:"GK"},
+  {n:2,name:"Danilo",club:"Juventus",pos:"DEF"},{n:3,name:"Marquinhos",club:"PSG",pos:"DEF"},{n:4,name:"Gabriel Magalhães",club:"Arsenal",pos:"DEF"},{n:6,name:"Alex Sandro",club:"Juventus",pos:"DEF"},{n:13,name:"Éder Militão",club:"Real Madrid",pos:"DEF"},{n:14,name:"Guilherme Arana",club:"Atlético MG",pos:"DEF"},
+  {n:5,name:"Casemiro",club:"Man United",pos:"MID"},{n:7,name:"Lucas Paquetá",club:"West Ham",pos:"MID"},{n:8,name:"Fred",club:"Man United",pos:"MID"},{n:15,name:"Fabinho",club:"Al-Ittihad",pos:"MID"},{n:17,name:"Bruno Guimarães",club:"Newcastle",pos:"MID"},
+  {n:9,name:"Richarlison",club:"Tottenham",pos:"FWD"},{n:10,name:"Neymar",club:"Al-Hilal",pos:"FWD"},{n:11,name:"Raphinha",club:"Barcelona",pos:"FWD"},{n:16,name:"Endrick",club:"Real Madrid",pos:"FWD"},{n:19,name:"Gabriel Jesus",club:"Arsenal",pos:"FWD"},{n:20,name:"Rodrygo",club:"Real Madrid",pos:"FWD"},{n:21,name:"Vinícius Jr.",club:"Real Madrid",pos:"FWD"}
+]},
+ARG:{formation:"4-3-3",coach:"Lionel Scaloni",players:[
+  {n:23,name:"Emiliano Martínez",club:"Aston Villa",pos:"GK"},{n:1,name:"Franco Armani",club:"River Plate",pos:"GK"},{n:12,name:"Gerónimo Rulli",club:"Ajax",pos:"GK"},
+  {n:2,name:"Gonzalo Montiel",club:"Sevilla",pos:"DEF"},{n:3,name:"Nicolás Tagliafico",club:"Lyon",pos:"DEF"},{n:4,name:"Gonzalo Martínez",club:"Atlanta Utd",pos:"DEF"},{n:6,name:"Germán Pezzella",club:"Real Betis",pos:"DEF"},{n:13,name:"Cristian Romero",club:"Tottenham",pos:"DEF"},{n:19,name:"Nicolás Otamendi",club:"Benfica",pos:"DEF"},
+  {n:5,name:"Leandro Paredes",club:"Roma",pos:"MID"},{n:7,name:"Rodrigo De Paul",club:"Atlético",pos:"MID"},{n:8,name:"Marcos Acuña",club:"Sevilla",pos:"MID"},{n:14,name:"Exequiel Palacios",club:"Bayer Leverkusen",pos:"MID"},{n:20,name:"Alexis Mac Allister",club:"Liverpool",pos:"MID"},
+  {n:9,name:"Julián Álvarez",club:"Atlético",pos:"FWD"},{n:10,name:"Lionel Messi",club:"Inter Miami",pos:"FWD"},{n:11,name:"Ángel Di María",club:"Benfica",pos:"FWD"},{n:15,name:"Nicolás González",club:"Juventus",pos:"FWD"},{n:16,name:"Thiago Almada",club:"Botafogo",pos:"FWD"},{n:22,name:"Lautaro Martínez",club:"Inter Milan",pos:"FWD"}
+]},
+FRA:{formation:"4-2-3-1",coach:"Didier Deschamps",players:[
+  {n:1,name:"Mike Maignan",club:"AC Milan",pos:"GK"},{n:16,name:"Alphonse Areola",club:"West Ham",pos:"GK"},{n:23,name:"Brice Samba",club:"Lens",pos:"GK"},
+  {n:2,name:"Benjamin Pavard",club:"Inter Milan",pos:"DEF"},{n:3,name:"Presnel Kimpembe",club:"PSG",pos:"DEF"},{n:4,name:"Raphaël Varane",club:"Como",pos:"DEF"},{n:5,name:"Jules Koundé",club:"Barcelona",pos:"DEF"},{n:21,name:"Lucas Hernández",club:"PSG",pos:"DEF"},{n:22,name:"Theo Hernández",club:"AC Milan",pos:"DEF"},
+  {n:6,name:"Eduardo Camavinga",club:"Real Madrid",pos:"MID"},{n:8,name:"Aurélien Tchouaméni",club:"Real Madrid",pos:"MID"},{n:13,name:"N'Golo Kanté",club:"Al-Ittihad",pos:"MID"},{n:14,name:"Adrien Rabiot",club:"Juventus",pos:"MID"},{n:10,name:"Kylian Mbappé",club:"Real Madrid",pos:"MID"},
+  {n:7,name:"Antoine Griezmann",club:"Atlético",pos:"FWD"},{n:9,name:"Olivier Giroud",club:"LA Galaxy",pos:"FWD"},{n:11,name:"Ousmane Dembélé",club:"PSG",pos:"FWD"},{n:15,name:"Marcus Thuram",club:"Inter Milan",pos:"FWD"},{n:17,name:"Randal Kolo Muani",club:"PSG",pos:"FWD"},{n:20,name:"Kingsley Coman",club:"Bayern",pos:"FWD"}
+]},
+ENG:{formation:"4-3-3",coach:"Gareth Southgate",players:[
+  {n:1,name:"Jordan Pickford",club:"Everton",pos:"GK"},{n:12,name:"Aaron Ramsdale",club:"Arsenal",pos:"GK"},{n:13,name:"Nick Pope",club:"Newcastle",pos:"GK"},
+  {n:2,name:"Kyle Walker",club:"Man City",pos:"DEF"},{n:3,name:"Luke Shaw",club:"Man United",pos:"DEF"},{n:4,name:"Ben White",club:"Arsenal",pos:"DEF"},{n:5,name:"John Stones",club:"Man City",pos:"DEF"},{n:6,name:"Harry Maguire",club:"Man United",pos:"DEF"},{n:23,name:"Kieran Trippier",club:"Newcastle",pos:"DEF"},
+  {n:7,name:"Jack Grealish",club:"Man City",pos:"MID"},{n:8,name:"Jordan Henderson",club:"Ajax",pos:"MID"},{n:10,name:"Jude Bellingham",club:"Real Madrid",pos:"MID"},{n:14,name:"Kalvin Phillips",club:"Man City",pos:"MID"},{n:22,name:"Declan Rice",club:"Arsenal",pos:"MID"},
+  {n:9,name:"Harry Kane",club:"Bayern Munich",pos:"FWD"},{n:11,name:"Bukayo Saka",club:"Arsenal",pos:"FWD"},{n:15,name:"Marcus Rashford",club:"Man United",pos:"FWD"},{n:16,name:"Jarrod Bowen",club:"West Ham",pos:"FWD"},{n:17,name:"Ivan Toney",club:"Al-Ahli",pos:"FWD"},{n:19,name:"Ollie Watkins",club:"Aston Villa",pos:"FWD"}
+]},
+ESP:{formation:"4-3-3",coach:"Luis de la Fuente",players:[
+  {n:1,name:"Unai Simón",club:"Athletic Club",pos:"GK"},{n:13,name:"David Raya",club:"Arsenal",pos:"GK"},{n:23,name:"Robert Sánchez",club:"Chelsea",pos:"GK"},
+  {n:2,name:"Dani Carvajal",club:"Real Madrid",pos:"DEF"},{n:3,name:"Alejandro Balde",club:"Barcelona",pos:"DEF"},{n:4,name:"Pau Cubarsí",club:"Barcelona",pos:"DEF"},{n:5,name:"Aymeric Laporte",club:"Al-Nassr",pos:"DEF"},{n:12,name:"Robin Le Normand",club:"Atlético",pos:"DEF"},{n:24,name:"Marc Cucurella",club:"Chelsea",pos:"DEF"},
+  {n:6,name:"Mikel Merino",club:"Arsenal",pos:"MID"},{n:8,name:"Fabián Ruiz",club:"PSG",pos:"MID"},{n:14,name:"Martín Zubimendi",club:"Arsenal",pos:"MID"},{n:16,name:"Rodri",club:"Man City",pos:"MID"},{n:20,name:"Pedri",club:"Barcelona",pos:"MID"},
+  {n:7,name:"Álvaro Morata",club:"AC Milan",pos:"FWD"},{n:9,name:"Joselu",club:"Real Madrid",pos:"FWD"},{n:10,name:"Dani Olmo",club:"Barcelona",pos:"FWD"},{n:11,name:"Ferran Torres",club:"Barcelona",pos:"FWD"},{n:17,name:"Nico Williams",club:"Athletic Club",pos:"FWD"},{n:19,name:"Lamine Yamal",club:"Barcelona",pos:"FWD"}
+]},
+POR:{formation:"4-2-3-1",coach:"Roberto Martínez",players:[
+  {n:1,name:"Diogo Costa",club:"Porto",pos:"GK"},{n:12,name:"José Sá",club:"Wolves",pos:"GK"},{n:22,name:"Rui Patrício",club:"Roma",pos:"GK"},
+  {n:2,name:"João Cancelo",club:"Barcelona",pos:"DEF"},{n:3,name:"Pepe",club:"Porto",pos:"DEF"},{n:4,name:"Rúben Dias",club:"Man City",pos:"DEF"},{n:5,name:"Raphael Guerreiro",club:"Bayern",pos:"DEF"},{n:6,name:"Nuno Mendes",club:"PSG",pos:"DEF"},{n:21,name:"Danilo Pereira",club:"PSG",pos:"DEF"},
+  {n:8,name:"João Moutinho",club:"Braga",pos:"MID"},{n:11,name:"Vitinha",club:"PSG",pos:"MID"},{n:14,name:"Rúben Neves",club:"Al-Hilal",pos:"MID"},{n:16,name:"Matheus Nunes",club:"Man City",pos:"MID"},{n:23,name:"Otávio",club:"Al-Nassr",pos:"MID"},
+  {n:7,name:"Cristiano Ronaldo",club:"Al-Nassr",pos:"FWD"},{n:9,name:"André Silva",club:"RB Leipzig",pos:"FWD"},{n:10,name:"Bernardo Silva",club:"Man City",pos:"FWD"},{n:15,name:"Rafael Leão",club:"AC Milan",pos:"FWD"},{n:17,name:"Gonçalo Ramos",club:"PSG",pos:"FWD"},{n:20,name:"João Félix",club:"Chelsea",pos:"FWD"}
+]},
+GER:{formation:"4-2-3-1",coach:"Julian Nagelsmann",players:[
+  {n:1,name:"Manuel Neuer",club:"Bayern Munich",pos:"GK"},{n:12,name:"Marc-André ter Stegen",club:"Barcelona",pos:"GK"},{n:23,name:"Kevin Trapp",club:"Eintracht",pos:"GK"},
+  {n:2,name:"Benjamin Henrichs",club:"RB Leipzig",pos:"DEF"},{n:4,name:"Jonathan Tah",club:"Bayer Leverkusen",pos:"DEF"},{n:5,name:"Thilo Kehrer",club:"Monaco",pos:"DEF"},{n:13,name:"Thomas Müller",club:"Bayern Munich",pos:"DEF"},{n:17,name:"Nico Schlotterbeck",club:"Dortmund",pos:"DEF"},{n:21,name:"David Raum",club:"RB Leipzig",pos:"DEF"},
+  {n:6,name:"Joshua Kimmich",club:"Bayern Munich",pos:"MID"},{n:7,name:"Kai Havertz",club:"Arsenal",pos:"MID"},{n:8,name:"Leon Goretzka",club:"Bayern Munich",pos:"MID"},{n:14,name:"Jamal Musiala",club:"Bayern Munich",pos:"MID"},{n:20,name:"Florian Wirtz",club:"Bayer Leverkusen",pos:"MID"},
+  {n:9,name:"Niclas Füllkrug",club:"West Ham",pos:"FWD"},{n:10,name:"Serge Gnabry",club:"Bayern Munich",pos:"FWD"},{n:11,name:"Chris Führich",club:"Stuttgart",pos:"FWD"},{n:16,name:"Leroy Sané",club:"Bayern Munich",pos:"FWD"},{n:18,name:"Jonas Hofmann",club:"Bayer Leverkusen",pos:"FWD"},{n:19,name:"İlkay Gündoğan",club:"Barcelona",pos:"FWD"}
+]},
+NED:{formation:"4-3-3",coach:"Ronald Koeman",players:[
+  {n:1,name:"Bart Verbruggen",club:"Brighton",pos:"GK"},{n:12,name:"Mark Flekken",club:"Brentford",pos:"GK"},{n:23,name:"Remko Pasveer",club:"Ajax",pos:"GK"},
+  {n:2,name:"Denzel Dumfries",club:"Inter Milan",pos:"DEF"},{n:3,name:"Matthijs de Ligt",club:"Man United",pos:"DEF"},{n:4,name:"Virgil van Dijk",club:"Liverpool",pos:"DEF"},{n:5,name:"Nathan Aké",club:"Man City",pos:"DEF"},{n:6,name:"Daley Blind",club:"Girona",pos:"DEF"},{n:22,name:"Stefan de Vrij",club:"Inter Milan",pos:"DEF"},
+  {n:7,name:"Steven Bergwijn",club:"Ajax",pos:"MID"},{n:8,name:"Teun Koopmeiners",club:"Juventus",pos:"MID"},{n:10,name:"Memphis Depay",club:"Atlético",pos:"MID"},{n:14,name:"Tijjani Reijnders",club:"AC Milan",pos:"MID"},{n:21,name:"Frenkie de Jong",club:"Barcelona",pos:"MID"},
+  {n:9,name:"Wout Weghorst",club:"Hoffenheim",pos:"FWD"},{n:11,name:"Cody Gakpo",club:"Liverpool",pos:"FWD"},{n:17,name:"Donyell Malen",club:"Dortmund",pos:"FWD"},{n:18,name:"Xavi Simons",club:"RB Leipzig",pos:"FWD"},{n:19,name:"Noa Lang",club:"PSV",pos:"FWD"},{n:20,name:"Quinten Timber",club:"Arsenal",pos:"FWD"}
+]},
+BEL:{formation:"4-3-3",coach:"Domenico Tedesco",players:[
+  {n:1,name:"Koen Casteels",club:"VfL Wolfsburg",pos:"GK"},{n:12,name:"Matz Sels",club:"Nottm Forest",pos:"GK"},{n:23,name:"Thomas Kaminski",club:"Luton",pos:"GK"},
+  {n:2,name:"Timothy Castagne",club:"Fulham",pos:"DEF"},{n:3,name:"Arthur Theate",club:"Rennes",pos:"DEF"},{n:4,name:"Wout Faes",club:"Leicester",pos:"DEF"},{n:5,name:"Jan Vertonghen",club:"Anderlecht",pos:"DEF"},{n:13,name:"Toby Alderweireld",club:"Royal Antwerp",pos:"DEF"},{n:22,name:"Thomas Meunier",club:"Trabzonspor",pos:"DEF"},
+  {n:6,name:"Axel Witsel",club:"Atlético",pos:"MID"},{n:7,name:"Kevin De Bruyne",club:"Man City",pos:"MID"},{n:8,name:"Youri Tielemans",club:"Aston Villa",pos:"MID"},{n:14,name:"Dries Mertens",club:"Galatasaray",pos:"MID"},{n:16,name:"Amadou Onana",club:"Aston Villa",pos:"MID"},
+  {n:9,name:"Romelu Lukaku",club:"Roma",pos:"FWD"},{n:10,name:"Eden Hazard",club:"Pensioend",pos:"FWD"},{n:11,name:"Leandro Trossard",club:"Arsenal",pos:"FWD"},{n:15,name:"Lois Openda",club:"RB Leipzig",pos:"FWD"},{n:17,name:"Johan Bakayoko",club:"PSV",pos:"FWD"},{n:19,name:"Charles De Ketelaere",club:"Atalanta",pos:"FWD"}
+]},
+USA:{formation:"4-3-3",coach:"Gregg Berhalter",players:[
+  {n:1,name:"Matt Turner",club:"Nottm Forest",pos:"GK"},{n:12,name:"Sean Johnson",club:"Toronto FC",pos:"GK"},{n:18,name:"Gabriel Slonina",club:"Chelsea",pos:"GK"},
+  {n:2,name:"Sergiño Dest",club:"PSV",pos:"DEF"},{n:3,name:"Walker Zimmerman",club:"Nashville SC",pos:"DEF"},{n:4,name:"Mark McKenzie",club:"Genk",pos:"DEF"},{n:5,name:"Antonee Robinson",club:"Fulham",pos:"DEF"},{n:14,name:"DeAndre Yedlin",club:"Inter Miami",pos:"DEF"},{n:15,name:"Tim Ream",club:"Fulham",pos:"DEF"},
+  {n:6,name:"Yunus Musah",club:"AC Milan",pos:"MID"},{n:7,name:"Gio Reyna",club:"Dortmund",pos:"MID"},{n:8,name:"Tyler Adams",club:"Bournemouth",pos:"MID"},{n:10,name:"Christian Pulisic",club:"AC Milan",pos:"MID"},{n:13,name:"Luca de la Torre",club:"Celta Vigo",pos:"MID"},
+  {n:9,name:"Folarin Balogun",club:"Monaco",pos:"FWD"},{n:11,name:"Brenden Aaronson",club:"Leeds Utd",pos:"FWD"},{n:16,name:"Josh Sargent",club:"Norwich",pos:"FWD"},{n:17,name:"Jordan Morris",club:"Seattle Sounders",pos:"FWD"},{n:19,name:"Ricardo Pepi",club:"PSV",pos:"FWD"},{n:22,name:"Cade Cowell",club:"San Jose EQ",pos:"FWD"}
+]},
+CAN:{formation:"4-3-3",coach:"Jesse Marsch",players:[
+  {n:1,name:"Maxime Crépeau",club:"LA Galaxy",pos:"GK"},{n:12,name:"Milan Borjan",club:"Red Star B.",pos:"GK"},{n:18,name:"James Pantemis",club:"CF Montréal",pos:"GK"},
+  {n:2,name:"Richie Laryea",club:"Nottm Forest",pos:"DEF"},{n:3,name:"Kamal Miller",club:"Inter Miami",pos:"DEF"},{n:5,name:"Steven Vitória",club:"Marítimo",pos:"DEF"},{n:6,name:"Sam Adekugbe",club:"Sheffield Utd",pos:"DEF"},{n:13,name:"Derek Cornelius",club:"Panathinaikos",pos:"DEF"},{n:14,name:"Alistair Johnston",club:"Celtic",pos:"DEF"},
+  {n:4,name:"Atiba Hutchinson",club:"Beşiktaş",pos:"MID"},{n:8,name:"Ismael Koné",club:"Watford",pos:"MID"},{n:10,name:"Junior Hoilett",club:"Reading",pos:"MID"},{n:15,name:"Stephen Eustáquio",club:"Porto",pos:"MID"},{n:19,name:"Liam Fraser",club:"Frosinone",pos:"MID"},
+  {n:7,name:"Cyle Larin",club:"Mallorca",pos:"FWD"},{n:9,name:"Lucas Cavallini",club:"Vancouver WC",pos:"FWD"},{n:11,name:"Tajon Buchanan",club:"Venezia",pos:"FWD"},{n:16,name:"Jonathan David",club:"Lille",pos:"FWD"},{n:17,name:"Alphonso Davies",club:"Bayern Munich",pos:"FWD"},{n:20,name:"Jacen Russell-Rowe",club:"Columbus Crew",pos:"FWD"}
+]},
+JPN:{formation:"4-2-3-1",coach:"Hajime Moriyasu",players:[
+  {n:1,name:"Shuichi Gonda",club:"Shimizu S-Pulse",pos:"GK"},{n:12,name:"Daniel Schmidt",club:"Sint-Truiden",pos:"GK"},{n:23,name:"Zion Suzuki",club:"Sint-Truiden",pos:"GK"},
+  {n:2,name:"Hiroki Sakai",club:"Urawa Reds",pos:"DEF"},{n:3,name:"Shogo Taniguchi",club:"Kawasaki F.",pos:"DEF"},{n:4,name:"Ko Itakura",club:"Borussia MG",pos:"DEF"},{n:5,name:"Yuto Nagatomo",club:"FC Tokyo",pos:"DEF"},{n:16,name:"Takehiro Tomiyasu",club:"Arsenal",pos:"DEF"},{n:22,name:"Maya Yoshida",club:"Schalke",pos:"DEF"},
+  {n:6,name:"Wataru Endo",club:"Liverpool",pos:"MID"},{n:8,name:"Hidemasa Morita",club:"Sporting CP",pos:"MID"},{n:9,name:"Kaoru Mitoma",club:"Brighton",pos:"MID"},{n:10,name:"Takumi Minamino",club:"Monaco",pos:"MID"},{n:17,name:"Junya Ito",club:"Reims",pos:"MID"},
+  {n:7,name:"Daichi Kamada",club:"Crystal Palace",pos:"FWD"},{n:11,name:"Ritsu Doan",club:"Freiburg",pos:"FWD"},{n:13,name:"Ayase Ueda",club:"Burnley",pos:"FWD"},{n:14,name:"Daizen Maeda",club:"Celtic",pos:"FWD"},{n:15,name:"Takuma Asano",club:"Bochum",pos:"FWD"},{n:18,name:"Ao Tanaka",club:"Dortmund",pos:"FWD"}
+]},
+KOR:{formation:"4-3-3",coach:"Hong Myung-bo",players:[
+  {n:1,name:"Kim Seung-gyu",club:"Vissel Kobe",pos:"GK"},{n:21,name:"Cho Hyun-woo",club:"Daejeon Citizen",pos:"GK"},{n:23,name:"Song Bum-keun",club:"Jeju Utd",pos:"GK"},
+  {n:2,name:"Kim Moon-hwan",club:"Jeonbuk HM",pos:"DEF"},{n:3,name:"Kim Young-gwon",club:"Ulsan HD",pos:"DEF"},{n:4,name:"Kim Min-jae",club:"Bayern Munich",pos:"DEF"},{n:5,name:"Lee Ki-je",club:"Gironés-Sabadell",pos:"DEF"},{n:12,name:"Hong Chul",club:"FC Seoul",pos:"DEF"},{n:15,name:"Lee Jae-sung",club:"Mainz",pos:"DEF"},
+  {n:6,name:"Hwang Inbeom",club:"Vancouver WC",pos:"MID"},{n:8,name:"Son Jun-ho",club:"Jeonbuk HM",pos:"MID"},{n:14,name:"Lee Kang-in",club:"PSG",pos:"MID"},{n:16,name:"Paik Seung-ho",club:"Girona",pos:"MID"},{n:17,name:"Na Sang-ho",club:"FC Seoul",pos:"MID"},
+  {n:7,name:"Hwang Hee-chan",club:"Wolves",pos:"FWD"},{n:9,name:"Cho Gue-sung",club:"Jeonbuk HM",pos:"FWD"},{n:10,name:"Son Heung-min",club:"Tottenham",pos:"FWD"},{n:11,name:"Kwon Chang-hoon",club:"Bordeaux",pos:"FWD"},{n:19,name:"Oh Hyeon-gyu",club:"Celtic",pos:"FWD"},{n:20,name:"Jeong Woo-yeong",club:"Freiburg",pos:"FWD"}
+]}
+};
+// Default squad for teams without data
+function getSquad(code){return SQUADS[code]||null;}
+
+
+
+// Search state
+var searchQuery = "";
+
+// ============ STATE ============
+var STORE="wc2026v8";
+var st={results:{},apiKey:"1347c9004f19dcde8350f439a0c6a56a",apiScores:{},events:{},scorers:[],lastSync:null,workingProxy:0,predictions:{},expandedMatches:{},favorites:[]};
+try{var sv=JSON.parse(localStorage.getItem(STORE));if(sv){for(var k in sv)st[k]=sv[k];}}catch(e){}
+function save(){try{localStorage.setItem(STORE,JSON.stringify(st));}catch(e){}}
+
+var PROXIES=[
+  "https://corsproxy.io/?url=",
+  "https://api.allorigins.win/raw?url=",
+  "https://cors-anywhere.herokuapp.com/",
+  "https://thingproxy.freeboard.io/fetch/"
+];
+var curPI=0;
+if(st.workingProxy){var _wi=PROXIES.indexOf(st.workingProxy);if(_wi>=0)curPI=_wi;}
+
+// ============ UTILS ============
+function nd(){return new Date();}
+function ko(iso){
+  // Robust parsing for all browsers
+  try{
+    var d=new Date(iso+":00+07:00");
+    if(!isNaN(d.getTime()))return d;
+  }catch(e){}
+  // Fallback manual parse
+  var p=iso.split("T"),dp=p[0].split("-"),tp=(p[1]||"00:00").split(":");
+  var yr=+dp[0],mo=+dp[1]-1,dy=+dp[2],hr=+tp[0],mn=+tp[1];
+  return new Date(Date.UTC(yr,mo,dy,hr-7,mn));
+}
+var DUR=115*60*1000;
+function mst(iso){var t=nd().getTime(),k=ko(iso).getTime();if(t<k)return"upcoming";if(t<k+DUR)return"live";return"finished";}
+function fmt(iso){var d=ko(iso);return{date:DOW[d.getDay()]+" "+d.getDate()+"/"+(d.getMonth()+1),time:("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)};}
+function getSc(id){
+  if(st.apiScores[id])return st.apiScores[id];
+  var r=st.results[id];
+  if(r&&r.h!==""&&r.a!=="")return{h:r.h,a:r.a,manual:true};
+  return null;
+}
+function toast(msg,col){
+  var el=document.getElementById("toastEl");
+  el.textContent=msg;el.style.background=col||"#238636";el.style.display="block";
+  setTimeout(function(){el.style.display="none";},2500);
+}
+
+// ============ RENDER HELPERS ============
+function sideH(code,dir,cls){var a=T[code];if(!a)return'<div class="side '+dir+'"><span class="nm">?</span></div>';var nm=a[0],f=a[1];cls=cls||"";if(dir==="home")return'<div class="side home '+cls+'"><span class="nm">'+nm+'</span><span class="flag">'+f+'</span></div>';return'<div class="side away '+cls+'"><span class="flag">'+f+'</span><span class="nm">'+nm+'</span></div>';}
+function sboxH(sc){if(sc){var c=sc.live?"lv":"api";return'<div class="sbox"><div class="sv '+c+'">'+sc.h+'</div><span class="ssep">:</span><div class="sv '+c+'">'+sc.a+'</div></div>';}return'<div class="sbox"><div class="sv">-</div><span class="ssep">:</span><div class="sv">-</div></div>';}
+
+function eventsHTML(id,hCode,aCode){
+  var evts=st.events[id];if(!evts||!evts.length)return"";
+  var hEvts=[],aEvts=[];
+  for(var i=0;i<evts.length;i++){
+    var e=evts[i];
+    var icon="";
+    if(e.type==="Goal"){icon=e.detail==="Own Goal"?"⚽(og)":"⚽";}
+    else if(e.type==="Card"){icon=e.detail==="Yellow Card"?'<span class="yc"></span>':'<span class="rc"></span>';}
+    else if(e.type==="subst"){icon="🔄";}
+    var txt="<span>"+e.time+"' "+icon+" "+e.player+"</span>";
+    if(e.team===hCode)hEvts.push(txt);else aEvts.push(txt);
+  }
+  var maxLen=Math.max(hEvts.length,aEvts.length);if(!maxLen)return"";
+  var rows="";
+  for(var i=0;i<maxLen;i++){
+    rows+='<div class="detail-row"><div class="detail-home">'+(hEvts[i]||"")+'</div><div class="detail-sep">·</div><div class="detail-away">'+(aEvts[i]||"")+'</div></div>';
+  }
+  return rows;
+}
+
+function matchH(m,showPred){
+  var id=m[0],iso=m[1],h=m[2],a=m[3],city=m[4];
+  var s=mst(iso),sc=getSc(id),ft=fmt(iso);
+  var hc="",ac="";
+  var isFav=st.favorites&&(st.favorites.indexOf(h)>=0||st.favorites.indexOf(a)>=0);
+  if(sc&&!sc.live){var H=+sc.h,A=+sc.a;if(H>A){hc="winner";ac="loser";}else if(A>H){ac="winner";hc="loser";}}
+  var tb;
+  if(s==="live"){tb='<div class="mtime"><span class="live-t">🔴 '+(sc&&sc.elapsed?sc.elapsed+"'":"LIVE")+'</span></div>';}
+  else{tb='<div class="mtime"><span>'+ft.date+'</span><span class="t">'+ft.time+'</span></div>';}
+
+  // events
+  var evts=st.events[id]&&st.events[id].length?eventsHTML(id,h,a):"";
+  var isExp=st.expandedMatches[id];
+  var detailHTML="";
+  if(evts){detailHTML='<div class="match-details'+(isExp?" show":"")+'">'+evts+'</div><div class="match-expand" onclick="toggleExpand(\''+id+'\')">'+( isExp?"▲ Thu gọn":"▼ Chi tiết")+'</div>';}
+
+  // prediction result
+  var predHTML="";
+  if(showPred&&s!=="upcoming"){
+    var p=st.predictions[id];
+    if(p&&p.h!==""&&p.a!==""){
+      var badge="",btext="";
+      if(sc){var pH=+p.h,pA=+p.a,aH=+sc.h,aA=+sc.a;
+        if(pH===aH&&pA===aA){badge="badge-correct";btext="🎯 Đoán đúng tỷ số!";}
+        else if((pH>pA&&aH>aA)||(pH<pA&&aH<aA)||(pH===pA&&aH===aA)){badge="badge-correct";btext="✅ Đoán đúng kết quả";}
+        else{badge="badge-wrong";btext="❌ Đoán sai";}
+      }else{badge="badge-pending";btext="⏳ Chờ kết quả";}
+      predHTML='<div style="margin-top:5px;padding-top:5px;border-top:1px solid #21262d;font-size:.68rem;color:#8b949e">Dự đoán của bạn: <b>'+p.h+':'+p.a+'</b> <span class="result-badge '+badge+'">'+btext+'</span></div>';
+    }
+  }
+
+  return'<div class="match '+s+(isFav?' fav-match':'')+'" id="m-'+id+'" data-mid="'+id+'" data-h="'+h+'" data-a="'+a+'" data-iso="'+iso+'" data-city="'+city+'" onclick="onMatchClick(this)" style="cursor:pointer">'+(isFav?'<span class="fav-badge">❤️ Yêu thích</span>':'')+'<div class="match-main">'+tb+'<div class="mteams">'+sideH(h,"home",hc)+sboxH(sc)+sideH(a,"away",ac)+'</div><div class="city">'+city+'</div></div>'+detailHTML+predHTML+'</div>';
+}
+
+function koH(m){
+  var id=m[0],iso=m[1],hs=m[2],as=m[3],round=m[4],city=m[5];
+  var s=mst(iso),sc=getSc(id),ft=fmt(iso);
+  var lt=s==="live"?'<span class="now-badge">LIVE</span>':"";
+  return'<div class="ko-match'+(s==="live"?" live":"")+'"><div class="ko-head"><span>'+id+' · '+KOR2[round]+' '+lt+'</span><span>'+ft.date+' '+ft.time+' · '+city+'</span></div><div class="ko-teams"><div class="ko-side">'+hs+'</div>'+sboxH(sc)+'<div class="ko-side away">'+as+'</div></div></div>';
+}
+
+function toggleExpand(id){st.expandedMatches[id]=!st.expandedMatches[id];save();rerender();}
+
+// ============ VIEWS ============
+var curG="A",view="upcoming";
+
+function renderUpcoming(){
+  var lG=[],lK=[],upAll=[];
+  for(var i=0;i<GM.length;i++){var s=mst(GM[i][1]);if(s==="live")lG.push(GM[i]);else if(s==="upcoming")upAll.push({iso:GM[i][1],ko:false,m:GM[i]});}
+  for(var i=0;i<KO.length;i++){var s=mst(KO[i][1]);if(s==="live")lK.push(KO[i]);else if(s==="upcoming")upAll.push({iso:KO[i][1],ko:true,m:KO[i]});}
+  upAll.sort(function(x,y){return ko(x.iso)-ko(y.iso);});
+  var up=upAll.slice(0,10);
+  var html="";
+  if(lG.length+lK.length){
+    html+='<div class="section-title">🔴 Đang diễn ra <span class="now-badge" style="margin-left:4px">LIVE</span></div>';
+    for(var i=0;i<lG.length;i++)html+=matchH(lG[i],true);
+    for(var i=0;i<lK.length;i++)html+=koH(lK[i]);
+  }
+  // Apply search filter to upcoming
+  if(searchQuery){
+    upAll=upAll.filter(function(o){
+      var m=o.m;var h=T[m[2]],a=T[m[3]];
+      var hn=(h?h[0]:"").toLowerCase(),an=(a?a[0]:"").toLowerCase();
+      return hn.indexOf(searchQuery)>=0||an.indexOf(searchQuery)>=0||m[2].toLowerCase().indexOf(searchQuery)>=0||m[3].toLowerCase().indexOf(searchQuery)>=0;
+    });
+    up=upAll.slice(0,20);
+  }
+  html+='<div class="section-title">🔜 Sắp diễn ra</div>';
+  if(!up.length)html+='<div class="empty">'+(searchQuery?'Không tìm thấy trận nào với "'+searchQuery+'"':'Hết lịch thi đấu 🎉')+'</div>';
+  else{var last="";for(var i=0;i<up.length;i++){var o=up[i],ft=fmt(o.iso);if(ft.date!==last){html+='<div class="day-label">'+ft.date+'</div>';last=ft.date;}html+=o.ko?koH(o.m):matchH(o.m,true);}}
+  var fin=[];
+  for(var i=GM.length-1;i>=0&&fin.length<5;i--){if(mst(GM[i][1])==="finished"&&getSc(GM[i][0]))fin.push(GM[i]);}
+  if(fin.length&&!searchQuery){html+='<div class="section-title">✅ Kết quả gần nhất</div>';for(var i=0;i<fin.length;i++)html+=matchH(fin[i],true);}
+  document.getElementById("content").innerHTML=html;
+  showSearchBar(true);
+}
+
+function renderGroups(){
+  var tabs='<div class="subtabs">';
+  var gk=Object.keys(GROUPS);
+  for(var i=0;i<gk.length;i++){var g=gk[i];tabs+='<button class="subtab'+(g===curG?" active":"")+'" onclick="curG=\''+g+'\';renderGroups()">'+g+'</button>';}
+  tabs+='<button class="subtab'+(curG==="#3"?" active":"")+'" onclick="curG=\'#3\';renderGroups()">🥉 Hạng 3</button>';
+  tabs+='<button class="subtab" onclick="openH2H()" style="background:#1a3a6b;border-color:#388bfd;color:#e6edf3">⚔️ H2H</button>';
+  tabs+='</div>';
+  // Third place early return - MUST be before standings build
+  if(curG==="#3"){
+    document.getElementById("content").innerHTML=tabs+'<div class="section-title">🥉 BXH Hạng 3 tốt nhất</div>'+renderThirdPlace();
+    showSearchBar(false);
+    return;
+  }
+  // standings
+  var st2={};var mem=GROUPS[curG];
+  for(var i=0;i<mem.length;i++){st2[mem[i]]={team:mem[i],P:0,W:0,D:0,L:0,GF:0,GA:0,GD:0,Pts:0,form:[]};}
+  var mlist=[];for(var i=0;i<GM.length;i++){if(GM[i][0][0]===curG)mlist.push(GM[i]);}
+  // Sort by kickoff for form
+  var sorted=mlist.slice().sort(function(a,b){return ko(a[1])-ko(b[1]);});
+  for(var i=0;i<sorted.length;i++){
+    var m=sorted[i],sc=getSc(m[0]);
+    if(!sc||sc.h===""||sc.a==="")continue;
+    var H=+sc.h,A=+sc.a;if(isNaN(H)||isNaN(A))continue;
+    var ht=st2[m[2]],at=st2[m[3]];if(!ht||!at)continue;
+    ht.P++;at.P++;ht.GF+=H;ht.GA+=A;at.GF+=A;at.GA+=H;
+    if(H>A){ht.W++;at.L++;ht.Pts+=3;ht.form.push("W");at.form.push("L");}
+    else if(H<A){at.W++;ht.L++;at.Pts+=3;at.form.push("W");ht.form.push("L");}
+    else{ht.D++;at.D++;ht.Pts++;at.Pts++;ht.form.push("D");at.form.push("D");}
+  }
+  var rows=[];for(var k in st2){var s=st2[k];s.GD=s.GF-s.GA;rows.push(s);}
+  rows.sort(function(x,y){return y.Pts-x.Pts||y.GD-x.GD||y.GF-x.GF;});
+  var trows="";
+  for(var i=0;i<rows.length;i++){
+    var s=rows[i],td=T[s.team];
+    var formDots="";var _form=s.form||[];for(var f=0;f<_form.length;f++){formDots+='<span class="form-dot '+_form[f]+'">'+_form[f]+'</span>';}
+    var formHTML=_form.length?'<div class="form-bar">'+formDots+'</div>':"";
+    trows+='<tr class="'+(i<2?"q":"")+'"><td>'+(i+1)+'</td><td class="tc" style="cursor:pointer" onclick="openSquadModal(\''+s.team+'\')" title="Xem đội hình"><div><span class="tn"><span>'+td[1]+'</span>'+td[0]+' <span style="font-size:.6rem;color:#388bfd">›</span></span>'+formHTML+'</div></td><td>'+s.P+'</td><td>'+s.W+'</td><td>'+s.D+'</td><td>'+s.L+'</td><td>'+s.GF+':'+s.GA+'</td><td>'+(s.GD>0?"+":"")+s.GD+'</td><td class="pts">'+s.Pts+'</td></tr>';
+  }
+  var table='<div class="section-title">📊 Bảng '+curG+'</div><table><tr><th>#</th><th style="text-align:left">Đội</th><th>Tr</th><th>T</th><th>H</th><th>B</th><th>BT</th><th>HS</th><th>Đ</th></tr>'+trows+'</table><p style="font-size:.65rem;color:#6e7681;margin-bottom:8px">🟩 Vòng 16 đội · <span style="background:rgba(46,160,67,.09);padding:1px 4px">Top 2</span></p>';
+  var mhtml='<div class="section-title">🗓️ Lịch đấu</div>';
+  var filteredMlist=filterMatches(mlist);
+  for(var i=0;i<filteredMlist.length;i++)mhtml+=matchH(filteredMlist[i],true);
+  if(!filteredMlist.length&&searchQuery)mhtml+='<div class="empty">Không tìm thấy trận nào với "'+searchQuery+'"</div>';
+  document.getElementById("content").innerHTML=tabs+table+mhtml;
+  showSearchBar(true);
+}
+
+function renderKnockout(){
+  var rounds=["r32","r16","qf","sf","tp","final"],html="";
+  for(var r=0;r<rounds.length;r++){
+    var rnd=rounds[r],rm=[];
+    for(var i=0;i<KO.length;i++){if(KO[i][4]===rnd)rm.push(KO[i]);}
+    html+='<div style="margin-bottom:18px"><div class="section-title">'+KOR2[rnd]+'</div>';
+    for(var i=0;i<rm.length;i++)html+=koH(rm[i]);
+    html+='</div>';
+  }
+  document.getElementById("content").innerHTML=html;
+}
+
+function renderStats(){
+  var tG=0,tM=0,maxG=0,maxMid="";
+  var allM=GM.concat(KO);
+  for(var i=0;i<allM.length;i++){var sc=getSc(allM[i][0]);if(!sc||sc.h===undefined)continue;var g=+sc.h+ +sc.a;tG+=g;tM++;if(g>maxG){maxG=g;maxMid=allM[i][0];}}
+  var avg=tM>0?(tG/tM).toFixed(1):"-";
+  // top scorer teams
+  var teamGoals={};
+  for(var i=0;i<GM.length;i++){var sc=getSc(GM[i][0]);if(!sc||sc.h===undefined)continue;teamGoals[GM[i][2]]=(teamGoals[GM[i][2]]||0)+ +sc.h;teamGoals[GM[i][3]]=(teamGoals[GM[i][3]]||0)+ +sc.a;}
+  var topTeam="",topGoals=0;
+  for(var k in teamGoals){if(teamGoals[k]>topGoals){topGoals=teamGoals[k];topTeam=k;}}
+
+  var html='<div class="section-title">📊 Tổng quan giải đấu</div>';
+  html+='<div class="stats-grid">';
+  html+='<div class="stat-card"><div class="sv2">'+tG+'</div><div class="sl">Tổng bàn thắng</div></div>';
+  html+='<div class="stat-card"><div class="sv2">'+tM+'</div><div class="sl">Trận đã đá</div></div>';
+  html+='<div class="stat-card"><div class="sv2">'+avg+'</div><div class="sl">Bàn/trận TB</div></div>';
+  html+='<div class="stat-card"><div class="sv2">'+(topTeam?T[topTeam][1]+topGoals:"-")+'</div><div class="sl">Đội ghi nhiều nhất</div></div>';
+  html+='</div>';
+
+  // Scorers
+  html+='<div class="section-title">🥅 Vua phá lưới</div>';
+  var sc2=st.scorers?st.scorers.filter(function(s){return s.goals>0;}):[];
+  if(sc2.length){
+    var rc=["g","s","b"];
+    for(var i=0;i<Math.min(sc2.length,10);i++){var s=sc2[i],fc=s.flag&&T[s.flag]?T[s.flag][1]:"🏳️";html+='<div class="scorer-row"><div class="srank '+(rc[i]||"")+'">'+(i+1)+'</div><div class="sinfo"><div class="sname">'+s.name+'</div><div class="steam">'+fc+' '+s.team+'</div></div><div class="sgoals">'+s.goals+' ⚽</div></div>';}
+  }else html+='<div class="empty">Chưa có dữ liệu · Nhấn đồng bộ</div>';
+
+  // Assists
+  html+='<div class="section-title">🎯 Kiến tạo nhiều nhất</div>';
+  var ass=st.scorers?st.scorers.slice().sort(function(a,b){return b.assists-a.assists;}).filter(function(s){return s.assists>0;}).slice(0,5):[];
+  if(ass.length){for(var i=0;i<ass.length;i++){var s=ass[i],fc=s.flag&&T[s.flag]?T[s.flag][1]:"🏳️";html+='<div class="scorer-row"><div class="srank">'+(i+1)+'</div><div class="sinfo"><div class="sname">'+s.name+'</div><div class="steam">'+fc+' '+s.team+'</div></div><div class="sgoals" style="color:#388bfd">'+s.assists+' 🎯</div></div>';}}
+  else html+='<div class="empty">Chưa có dữ liệu</div>';
+
+  // Cards
+  html+='<div class="section-title">🟨🟥 Thẻ phạt</div>';
+  var cd=st.scorers?st.scorers.slice().sort(function(a,b){return(b.yellow+b.red*2)-(a.yellow+a.red*2);}).filter(function(s){return s.yellow>0||s.red>0;}).slice(0,8):[];
+  if(cd.length){for(var i=0;i<cd.length;i++){var s=cd[i],fc=s.flag&&T[s.flag]?T[s.flag][1]:"🏳️";html+='<div class="card-row"><div class="srank">'+(i+1)+'</div><div class="sinfo" style="flex:1"><div class="sname">'+s.name+'</div><div class="steam">'+fc+' '+s.team+'</div></div>'+(s.yellow>0?'<span style="margin-right:6px"><span class="yc"></span> <b>'+s.yellow+'</b></span>':'')+(s.red>0?'<span><span class="rc"></span> <b>'+s.red+'</b></span>':'')+'</div>';}}
+  else html+='<div class="empty">Chưa có dữ liệu</div>';
+
+  // Prediction leaderboard
+  var correct=0,total=0;
+  for(var k in st.predictions){
+    var p=st.predictions[k],sc3=getSc(k);
+    if(!p||p.h===""||!sc3)continue;
+    total++;
+    var pH=+p.h,pA=+p.a,aH=+sc3.h,aA=+sc3.a;
+    if((pH>pA&&aH>aA)||(pH<pA&&aH<aA)||(pH===pA&&aH===aA))correct++;
+  }
+  if(total>0){
+    html+='<div class="section-title">🎯 Kết quả dự đoán của bạn</div>';
+    var pct=Math.round(correct/total*100);
+    html+='<div class="stat-card" style="margin-bottom:12px"><div class="sv2">'+correct+'/'+total+'</div><div class="sl">Đoán đúng ('+pct+'%)</div></div>';
+  }
+
+  html+='<button class="sync-btn" onclick="syncAPI()">🔄 Đồng bộ dữ liệu</button>';
+  if(st.lastSync)html+='<div style="text-align:center;font-size:.66rem;color:#6e7681;margin-top:5px">Cập nhật lúc: '+new Date(st.lastSync).toLocaleString("vi-VN")+'</div>';
+  document.getElementById("content").innerHTML=html;
+}
+
+function renderPredict(){
+  var html='<div class="section-title">🎯 Dự đoán tỷ số</div>';
+  html+='<p style="font-size:.73rem;color:#8b949e;margin-bottom:10px">Nhập dự đoán trước trận · Kết quả tự động so sánh sau trận</p>';
+  // upcoming + live matches
+  var toShow=[];
+  for(var i=0;i<GM.length;i++){var s=mst(GM[i][1]);if(s==="upcoming"||s==="live"||s==="finished")toShow.push(GM[i]);}
+  toShow=toShow.slice(0,30);
+  var last="";
+  for(var i=0;i<toShow.length;i++){
+    var m=toShow[i],id=m[0],iso=m[1],h=m[2],a=m[3];
+    var s=mst(iso),ft=fmt(iso);
+    var p=st.predictions[id]||{h:"",a:""};
+    var sc=getSc(id);
+    // badge
+    var badge="",btext="";
+    if(s!=="upcoming"&&sc&&p.h!==""){
+      var pH=+p.h,pA=+p.a,aH=+sc.h,aA=+sc.a;
+      if(pH===aH&&pA===aA){badge="badge-correct";btext="🎯 Đúng tỷ số";}
+      else if((pH>pA&&aH>aA)||(pH<pA&&aH<aA)||(pH===pA&&aH===aA)){badge="badge-correct";btext="✅ Đúng kết quả";}
+      else{badge="badge-wrong";btext="❌ Sai";}
+    }else if(s==="upcoming"&&p.h!==""){badge="badge-pending";btext="⏳ Chờ trận";}
+
+    if(ft.date!==last){html+='<div class="day-label">'+ft.date+'</div>';last=ft.date;}
+    var td1=T[h],td2=T[a];
+    var dis=s!=="upcoming"?"disabled":"";
+    html+='<div class="pred-card">';
+    html+='<div class="match-time-small">'+ft.time+' · '+m[4]+(s==="live"?' 🔴 LIVE':s==="finished"&&sc?' ✅ '+sc.h+':'+sc.a:'')+'</div>';
+    html+='<div class="teams"><span>'+td1[1]+' '+td1[0]+'</span><span class="vs">vs</span><span>'+td2[0]+' '+td2[1]+'</span></div>';
+    html+='<div class="pred-input-row">';
+    html+='<input type="number" min="0" max="20" value="'+p.h+'" data-id="'+id+'" data-s="h" '+dis+' placeholder="-" onchange="savePred(this)">';
+    html+='<span style="color:#8b949e;font-weight:700">:</span>';
+    html+='<input type="number" min="0" max="20" value="'+p.a+'" data-id="'+id+'" data-s="a" '+dis+' placeholder="-" onchange="savePred(this)">';
+    html+='</div>';
+    if(badge)html+='<div style="text-align:center;margin-top:5px"><span class="result-badge '+badge+'">'+btext+'</span></div>';
+    html+='</div>';
+  }
+  document.getElementById("content").innerHTML=html;
+}
+
+function savePred(el){
+  var id=el.dataset.id,s=el.dataset.s;
+  if(!st.predictions[id])st.predictions[id]={h:"",a:""};
+  st.predictions[id][s]=el.value;
+  save();
+  toast("💾 Đã lưu dự đoán");
+}
+
+// ============ CONTROL ============
+function setView(v){
+  view=v;
+  var tabs=["upcoming","groups","knockout","stats","predict","fav"];
+  for(var i=0;i<tabs.length;i++){var el=document.getElementById("tab-"+tabs[i]);if(el)el.classList.toggle("active",tabs[i]===v);}
+  rerender();
+}
+function rerender(){
+  if(view==="upcoming"){showSearchBar(true);renderUpcoming();}
+  else if(view==="groups"){renderGroups();}
+  else if(view==="knockout"){showSearchBar(false);renderKnockout();}
+  else if(view==="stats"){showSearchBar(false);renderStats();}
+  else if(view==="fav"){showSearchBar(false);renderFav();}
+  else{showSearchBar(false);renderPredict();}
+}
+function resetAll(){if(confirm("Xóa tất cả kết quả thủ công?")){st.results={};save();rerender();toast("🗑️ Đã xóa","#f85149");}}
+function showCfg(){document.getElementById("cfgBox").style.display="block";document.getElementById("keyInput").value=st.apiKey||"";}
+function saveKey(){st.apiKey=document.getElementById("keyInput").value.trim();save();document.getElementById("cfgBox").style.display="none";syncAPI();}
+
+// ============ API ============
+var LID=null,syncing=false;
+function setBar(type,txt){
+  var dot=document.getElementById("sdot"),stxt=document.getElementById("stxt"),btxt=document.getElementById("apiBarTxt");
+  dot.className="dot";
+  if(type==="ok"){dot.classList.add("g");}
+  else if(type==="live"){dot.classList.add("r");}
+  else if(type==="load"){dot.classList.add("y");}
+  if(stxt)stxt.textContent=txt;
+  if(btxt)btxt.textContent=(type==="ok"||type==="live")?"✅ "+txt:type==="err"?"❌ "+txt:"⏳ "+txt;
+}
+
+function xhrFetch(path,pi,cb,errCb){
+  // If starting fresh (pi=0), try all proxies in parallel for speed
+  if(pi===0){
+    var done=false;
+    var errors=0;
+    for(var _i=0;_i<PROXIES.length;_i++){
+      (function(idx){
+        var proxy=PROXIES[idx];
+        var apiUrl="https://v3.football.api-sports.io/"+path;
+        var fullUrl=proxy+encodeURIComponent(apiUrl);
+        if(proxy.indexOf("allorigins")>=0||proxy.indexOf("thingproxy")>=0||proxy.indexOf("cors-anywhere")>=0){
+          fullUrl=proxy+apiUrl;
+        }
+        var xhr=new XMLHttpRequest();
+        xhr.open("GET",fullUrl,true);
+        xhr.setRequestHeader("x-apisports-key",st.apiKey);
+        xhr.timeout=8000;
+        xhr.onload=function(){
+          if(done)return;
+          if(xhr.status===200){
+            try{
+              var d=JSON.parse(xhr.responseText);
+              // d.errors is [] (empty array) on success, object with keys on error
+              var hasErr = d.errors && (Array.isArray(d.errors)?d.errors.length>0:Object.keys(d.errors).length>0);
+              if(!hasErr && done===false){
+                done=true;
+                curPI=idx;
+                st.workingProxy=PROXIES[idx];
+                cb(d);
+              } else if(hasErr && !done){
+                errors++;
+                if(errors>=PROXIES.length) errCb(new Error("API error"));
+              }
+            }catch(e){errors++;if(errors>=PROXIES.length&&!done)errCb(new Error("Parse error"));}
+          } else {
+            errors++;if(errors>=PROXIES.length&&!done)errCb(new Error("HTTP "+xhr.status));
+          }
+        };
+        xhr.onerror=function(){if(done)return;errors++;if(errors>=PROXIES.length&&!done)errCb(new Error("Network error"));};
+        xhr.ontimeout=function(){if(done)return;errors++;if(errors>=PROXIES.length&&!done)errCb(new Error("Timeout"));};
+        xhr.send();
+      })(_i);
+    }
+    return;
+  }
+  if(pi>=PROXIES.length){errCb(new Error("Tất cả proxy thất bại"));return;}
+  var proxy=PROXIES[pi];
+  var apiUrl="https://v3.football.api-sports.io/"+path;
+  // corsproxy.io cần encode URL, allorigins/thingproxy/cors-anywhere thì không
+  var fullUrl=proxy+encodeURIComponent(apiUrl);
+  if(proxy.indexOf("allorigins")>=0||proxy.indexOf("thingproxy")>=0||proxy.indexOf("cors-anywhere")>=0){
+    fullUrl=proxy+apiUrl;
+  }
+  var xhr=new XMLHttpRequest();
+  xhr.open("GET",fullUrl,true);
+  xhr.setRequestHeader("x-apisports-key",st.apiKey);
+  xhr.timeout=8000;
+  xhr.onload=function(){
+    if(xhr.status===200){
+      try{
+        var d=JSON.parse(xhr.responseText);
+        curPI=pi;
+        st.workingProxy=PROXIES[pi];
+        cb(d);
+      }catch(e){xhrFetch(path,pi+1,cb,errCb);}
+    }else{xhrFetch(path,pi+1,cb,errCb);}
+  };
+  xhr.onerror=function(){xhrFetch(path,pi+1,cb,errCb);};
+  xhr.ontimeout=function(){xhrFetch(path,pi+1,cb,errCb);};
+  xhr.send();
+}
+
+function syncAPI(){
+  if(syncing)return;
+  if(!st.apiKey){setBar("err","Chưa có API key");return;}
+  syncing=true;setBar("load","Đang kết nối...");
+
+  function step1(){
+    if(LID){step2();return;}
+    // Try to find WC 2026 league ID - common IDs to try: 1 (FIFA WC)
+    xhrFetch("leagues?name=FIFA+World+Cup&season=2026",curPI,function(d){
+      LID=d.response&&d.response.length?d.response[0].league.id:1;
+      step2();
+    },function(e){
+      // Proxy failed at leagues lookup - try with default LID=1
+      LID=1;
+      step2();
+    });
+  }
+
+  function step2(){
+    var d=new Date(),today=d.toISOString().slice(0,10);
+    xhrFetch("fixtures?league="+LID+"&season=2026&date="+today,curPI,function(r1){
+      var fx=r1.response||[],updated=0,hasLive=false;
+      for(var i=0;i<fx.length;i++){
+        var f=fx[i],hc=N2C[f.teams.home.name],ac=N2C[f.teams.away.name];
+        if(!hc||!ac)continue;
+        var match=null;for(var j=0;j<GM.length;j++){if(GM[j][2]===hc&&GM[j][3]===ac){match=GM[j];break;}}
+        if(!match)continue;
+        // Always save fixture id for detail lookup
+        if(!st.fixtureIds)st.fixtureIds={};
+        st.fixtureIds[match[0]]=f.fixture.id;
+        // Save team IDs for H2H lookup
+        if(!st.teamIds)st.teamIds={};
+        if(hc&&f.teams.home.id)st.teamIds[hc]=f.teams.home.id;
+        if(ac&&f.teams.away.id)st.teamIds[ac]=f.teams.away.id;
+        var hg=f.goals.home,ag=f.goals.away;
+        if(hg===null||ag===null)continue;
+        var ss=f.fixture.status.short;
+        var isLive=(ss==="1H"||ss==="HT"||ss==="2H"||ss==="ET"||ss==="P");
+        var isDone=(ss==="FT"||ss==="AET"||ss==="PEN");
+        if(isLive||isDone){
+          st.apiScores[match[0]]={h:hg,a:ag,live:isLive,elapsed:f.fixture.status.elapsed};
+          if(!st.fixtureIds)st.fixtureIds={};
+          st.fixtureIds[match[0]]=f.fixture.id;
+          updated++;if(isLive)hasLive=true;
+          // Parse events
+          if(f.events&&f.events.length){
+            var evts=[];
+            for(var e=0;e<f.events.length;e++){
+              var ev=f.events[e];
+              if(ev.type==="Goal"||ev.type==="Card"){
+                evts.push({time:ev.time.elapsed,type:ev.type,detail:ev.detail,player:ev.player.name,team:N2C[ev.team.name]||ev.team.name});
+              }
+            }
+            st.events[match[0]]=evts;
+          }
+        }
+      }
+      step3(updated,hasLive);
+    },function(e){setBar("err",e.message);syncing=false;});
+  }
+
+  function step3(updated,hasLive){
+    xhrFetch("players/topscorers?league="+LID+"&season=2026",curPI,function(d){
+      st.scorers=(d.response||[]).slice(0,20).map(function(p){
+        var s0=p.statistics&&p.statistics[0];
+        var tn=s0&&s0.team?s0.team.name:"";
+        return{name:p.player.name,team:tn,goals:s0&&s0.goals?+s0.goals.total||0:0,assists:s0&&s0.goals?+s0.goals.assists||0:0,yellow:s0&&s0.cards?+s0.cards.yellow||0:0,red:s0&&s0.cards?+s0.cards.red||0:0,flag:N2C[tn]||null};
+      });
+      finish(updated,hasLive);
+    },function(){finish(updated,hasLive);});
+  }
+
+  function finish(updated,hasLive){
+    st.lastSync=new Date().toISOString();save();
+    var hm=("0"+new Date().getHours()).slice(-2)+":"+("0"+new Date().getMinutes()).slice(-2);
+    setBar(hasLive?"live":"ok",updated+" trận · "+hm);
+    rerender();syncing=false;
+    if(updated>0)toast("🔄 Cập nhật "+updated+" trận");
+  }
+}
+
+
+
+function sqClick(el){openSquadModal(el.getAttribute("data-sc"));}
+function favClick(el){toggleFav(el.getAttribute("data-fc"));}
+function favToggleSquad(el){var code=el.getAttribute("data-fc");toggleFav(code);closeSquadModal();setTimeout(function(){openSquadModal(code);},60);}
+function setSquadTab(el,tab){
+  curSquadTab=tab;
+  var tabs=["squad","formation","matches"];
+  for(var i=0;i<tabs.length;i++){var te=document.getElementById("stab-"+tabs[i]);if(te)te.classList.toggle("active",tabs[i]===tab);}
+  var body=document.getElementById("squadBody");
+  if(body)body.innerHTML=buildSquadTab(tab,curSquadTeam);
+}
+
+
+// ============ COUNTDOWN ============
+function updateCountdown(){
+  var wrap = document.getElementById("countdown-wrap");
+  if(!wrap) return;
+  // Find next upcoming match (across all matches)
+  var allM = [];
+  for(var i=0;i<GM.length;i++) allM.push(GM[i]);
+  for(var i=0;i<KO.length;i++) allM.push(KO[i]);
+  
+  // Check for live matches first
+  var liveMatch = null;
+  for(var i=0;i<allM.length;i++){
+    if(mst(allM[i][1])==="live"){liveMatch=allM[i];break;}
+  }
+  if(liveMatch){
+    var sc=getSc(liveMatch[0]);
+    var hd=T[liveMatch[2]]||[liveMatch[2],"🏳️"];
+    var ad=T[liveMatch[3]]||[liveMatch[3],"🏳️"];
+    wrap.innerHTML='<div class="countdown-banner"><div class="cd-label">Đang diễn ra</div><div class="cd-teams">'+hd[1]+' '+hd[0]+(sc?' <b>'+sc.h+':'+sc.a+'</b> ':' vs ')+ad[0]+' '+ad[1]+'</div><div class="cd-live-now">🔴 LIVE'+(sc&&sc.elapsed?' · '+sc.elapsed+"'":'')+'</div></div>';
+    return;
+  }
+  
+  // Find next upcoming
+  var nextMatch = null;
+  var minDiff = Infinity;
+  for(var i=0;i<allM.length;i++){
+    if(mst(allM[i][1])==="upcoming"){
+      var diff = ko(allM[i][1]).getTime() - nd().getTime();
+      if(diff < minDiff){minDiff=diff;nextMatch=allM[i];}
+    }
+  }
+  if(!nextMatch){wrap.innerHTML='';return;}
+  
+  var diff = ko(nextMatch[1]).getTime() - nd().getTime();
+  if(diff <= 0){wrap.innerHTML='';return;}
+  
+  var days = Math.floor(diff/86400000);
+  var hrs  = Math.floor((diff%86400000)/3600000);
+  var mins = Math.floor((diff%3600000)/60000);
+  var secs = Math.floor((diff%60000)/1000);
+  
+  var hd=T[nextMatch[2]]||[nextMatch[2],"🏳️"];
+  var ad=T[nextMatch[3]]||[nextMatch[3],"🏳️"];
+  var ft=fmt(nextMatch[1]);
+  
+  var units='';
+  if(days>0) units+='<div class="cd-unit"><span class="cd-num">'+days+'</span><span class="cd-text">Ngày</span></div>';
+  units+='<div class="cd-unit"><span class="cd-num">'+("0"+hrs).slice(-2)+'</span><span class="cd-text">Giờ</span></div>';
+  units+='<div class="cd-unit"><span class="cd-num">'+("0"+mins).slice(-2)+'</span><span class="cd-text">Phút</span></div>';
+  units+='<div class="cd-unit"><span class="cd-num">'+("0"+secs).slice(-2)+'</span><span class="cd-text">Giây</span></div>';
+  
+  wrap.innerHTML='<div class="countdown-banner"><div class="cd-label">⏰ Trận tiếp theo · '+ft.date+' '+ft.time+' · '+nextMatch[nextMatch.length-1]+'</div><div class="cd-teams">'+hd[1]+' '+hd[0]+' vs '+ad[0]+' '+ad[1]+'</div><div class="cd-units">'+units+'</div></div>';
+}
+
+// ============ SEARCH ============
+function onSearch(val){
+  searchQuery = val.trim().toLowerCase();
+  rerender();
+}
+function clearSearch(){
+  searchQuery="";
+  document.getElementById("searchInput").value="";
+  rerender();
+}
+function filterMatches(matches){
+  if(!searchQuery) return matches;
+  return matches.filter(function(m){
+    var h=T[m[2]],a=T[m[3]];
+    var hn=(h?h[0]:"").toLowerCase(), an=(a?a[0]:"").toLowerCase();
+    var hc=m[2].toLowerCase(), ac=m[3].toLowerCase();
+    return hn.indexOf(searchQuery)>=0||an.indexOf(searchQuery)>=0||hc.indexOf(searchQuery)>=0||ac.indexOf(searchQuery)>=0;
+  });
+}
+function showSearchBar(show){
+  var el=document.getElementById("search-wrap");
+  if(el) el.style.display=show?"block":"none";
+}
+
+// ============ THIRD PLACE BXH ============
+function computeThirdPlace(){
+  // Get rank-3 teams from each group (those not in top 2)
+  var thirds=[];
+  var gkeys=Object.keys(GROUPS);
+  for(var g=0;g<gkeys.length;g++){
+    var grp=gkeys[g];
+    var st2={};var mem=GROUPS[grp];
+    for(var i=0;i<mem.length;i++){st2[mem[i]]={team:mem[i],P:0,W:0,D:0,L:0,GF:0,GA:0,GD:0,Pts:0,grp:grp,form:[]};}
+    var mlist=[];for(var i=0;i<GM.length;i++){if(GM[i][0][0]===grp)mlist.push(GM[i]);}
+    for(var i=0;i<mlist.length;i++){
+      var m=mlist[i],sc=getSc(m[0]);
+      if(!sc||sc.h===""||sc.a==="")continue;
+      var H=+sc.h,A=+sc.a;if(isNaN(H)||isNaN(A))continue;
+      var ht=st2[m[2]],at=st2[m[3]];if(!ht||!at)continue;
+      ht.P++;at.P++;ht.GF+=H;ht.GA+=A;at.GF+=A;at.GA+=H;
+      if(H>A){ht.W++;at.L++;ht.Pts+=3;}
+      else if(H<A){at.W++;ht.L++;at.Pts+=3;}
+      else{ht.D++;at.D++;ht.Pts++;at.Pts++;}
+    }
+    var rows=[];for(var _k in st2){var _s=st2[_k];_s.GD=_s.GF-_s.GA;rows.push(_s);}
+    rows.sort(function(x,y){return y.Pts-x.Pts||y.GD-x.GD||y.GF-x.GF;});
+    if(rows.length>=3 && rows[2].P>0) thirds.push(rows[2]);
+  }
+  thirds.sort(function(x,y){return y.Pts-x.Pts||y.GD-x.GD||y.GF-x.GF;});
+  return thirds;
+}
+
+function renderThirdPlace(){
+  var thirds = computeThirdPlace();
+  if(!thirds.length) return '<div class="empty">Chưa có dữ liệu hạng 3 · Đang chờ kết quả vòng bảng</div>';
+  var html='<div class="third-note">⚠️ 4 đội hạng 3 tốt nhất (trong 12 bảng) sẽ vào Vòng 32. Tiêu chí: Điểm → Hiệu số → Bàn thắng.</div>';
+  html+='<table><tr><th>#</th><th style="text-align:left">Đội</th><th>Bảng</th><th>Tr</th><th>T</th><th>H</th><th>B</th><th>BT</th><th>HS</th><th>Đ</th></tr>';
+  for(var i=0;i<thirds.length;i++){
+    var s=thirds[i],td=T[s.team];
+    var qual=i<4;
+    html+='<tr class="'+(qual?"third-q":"")+'"><td>'+(i+1)+'</td><td class="tc"><span class="tn"><span>'+td[1]+'</span>'+td[0]+'</span></td><td style="color:#e3b341;font-weight:700">'+s.grp+'</td><td>'+s.P+'</td><td>'+s.W+'</td><td>'+s.D+'</td><td>'+s.L+'</td><td>'+s.GF+':'+s.GA+'</td><td>'+(s.GD>0?"+":"")+s.GD+'</td><td class="pts">'+s.Pts+'</td></tr>';
+  }
+  html+='</table>';
+  return html;
+}
+
+// ============ HEAD TO HEAD ============
+var h2hTeam1=null, h2hTeam2=null;
+
+function openH2H(){
+  h2hTeam1=null; h2hTeam2=null;
+  document.getElementById("h2hModal").style.display="flex";
+  document.body.style.overflow="hidden";
+  renderH2HPicker();
+  renderH2HResult();
+}
+function closeH2H(e){
+  if(e&&e.target&&e.target.id!=="h2hModal")return;
+  document.getElementById("h2hModal").style.display="none";
+  document.body.style.overflow="";
+}
+function renderH2HPicker(){
+  var codes=Object.keys(T);
+  function teamList(pickId, selectedCode, otherCode){
+    var html="";
+    for(var i=0;i<codes.length;i++){
+      var code=codes[i], td=T[code];
+      if(code===otherCode) continue;
+      var sel=code===selectedCode;
+      html+='<div class="h2h-pick-team'+(sel?" selected":"")+'" data-code="'+code+'" data-pick="'+pickId+'" onclick="h2hPick(this)">'+td[1]+' <span style="font-size:.75rem">'+td[0]+'</span></div>';
+    }
+    return html;
+  }
+  document.getElementById("h2hTeam1Pick").innerHTML=teamList(1,h2hTeam1,h2hTeam2);
+  document.getElementById("h2hTeam2Pick").innerHTML=teamList(2,h2hTeam2,h2hTeam1);
+}
+function h2hPick(el){
+  var code=el.getAttribute("data-code"), pick=+el.getAttribute("data-pick");
+  if(pick===1) h2hTeam1=code; else h2hTeam2=code;
+  renderH2HPicker();
+  renderH2HResult();
+}
+function renderH2HResult(){
+  var el=document.getElementById("h2hResult");
+  if(!h2hTeam1||!h2hTeam2){
+    el.innerHTML='<div class="empty" style="padding:16px">👆 Chọn 2 đội để xem 5 lần đối đầu gần nhất</div>';
+    return;
+  }
+  var td1=T[h2hTeam1],td2=T[h2hTeam2];
+
+  // WC 2026 match
+  var wc26=null;
+  for(var i=0;i<GM.length;i++){if((GM[i][2]===h2hTeam1&&GM[i][3]===h2hTeam2)||(GM[i][2]===h2hTeam2&&GM[i][3]===h2hTeam1)){wc26=GM[i];break;}}
+
+  var html='';
+  if(wc26){
+    var sc=getSc(wc26[0]),ft=fmt(wc26[1]),s=mst(wc26[1]);
+    var isH1Home=(wc26[2]===h2hTeam1);
+    html+='<div class="h2h-result" style="border-color:#2ea043"><div style="font-size:.65rem;color:#2ea043;font-weight:800;margin-bottom:5px">⚽ WC 2026</div>';
+    html+='<div class="h2h-score-row"><span>'+td1[1]+' '+td1[0]+'</span>';
+    html+='<span style="font-size:1.1rem;font-weight:900;background:#21262d;padding:3px 10px;border-radius:6px">'+(sc?(isH1Home?sc.h+':'+sc.a:sc.a+':'+sc.h):ft.time)+'</span>';
+    html+='<span>'+td2[0]+' '+td2[1]+'</span></div>';
+    html+='<div style="font-size:.65rem;color:#8b949e;text-align:center;margin-top:3px">'+ft.date+' · '+wc26[wc26.length-1]+(s==="live"?' 🔴 LIVE':s==="finished"?' ✅ KT':'')+'</div></div>';
+  }
+
+  // Check cache
+  var cacheKey=h2hTeam1+"_"+h2hTeam2;
+  var cached=st.h2hCache&&st.h2hCache[cacheKey];
+  if(cached){
+    html+=buildH2HHistory(cached,h2hTeam1,h2hTeam2,td1,td2);
+    el.innerHTML=html;
+    return;
+  }
+
+  // Show loading + fetch
+  el.innerHTML=html+'<div id="h2hLoading" style="text-align:center;padding:20px;color:#8b949e;font-size:.82rem">⏳ Đang tải lịch sử đối đầu...</div>';
+  fetchH2H(h2hTeam1,h2hTeam2);
+}
+
+function fetchH2H(code1,code2){
+  if(!LID){
+    document.getElementById("h2hLoading").innerHTML='<div class="empty">Cần sync API trước · Nhấn badge đồng bộ</div>';
+    return;
+  }
+  // Get team IDs from fixtures cache - find any fixture involving these teams
+  var tid1=null,tid2=null;
+  if(st.teamIds){tid1=st.teamIds[code1];tid2=st.teamIds[code2];}
+  if(!tid1||!tid2){
+    document.getElementById("h2hLoading").innerHTML='<div class="empty">Chưa có dữ liệu đội · Cần sync API để tải ID đội bóng trước</div>';
+    return;
+  }
+  var path="fixtures/headtohead?h2h="+tid1+"-"+tid2+"&last=5";
+  xhrFetch(path,curPI,function(data){
+    var fixtures=data.response||[];
+    if(!fixtures.length){
+      var el=document.getElementById("h2hLoading");
+      if(el)el.innerHTML='<div class="empty">Không tìm thấy lịch sử đối đầu gần đây</div>';
+      return;
+    }
+    if(!st.h2hCache)st.h2hCache={};
+    var cacheKey=code1+"_"+code2;
+    st.h2hCache[cacheKey]=fixtures;
+    save();
+    // Re-render H2H result
+    var td1=T[code1],td2=T[code2];
+    var el=document.getElementById("h2hResult");
+    if(!el)return;
+    // Rebuild full result including WC2026
+    var html='';
+    var wc26=null;
+    for(var i=0;i<GM.length;i++){if((GM[i][2]===code1&&GM[i][3]===code2)||(GM[i][2]===code2&&GM[i][3]===code1)){wc26=GM[i];break;}}
+    if(wc26){
+      var sc=getSc(wc26[0]),ft=fmt(wc26[1]),s=mst(wc26[1]);
+      var isH1Home=(wc26[2]===code1);
+      html+='<div class="h2h-result" style="border-color:#2ea043"><div style="font-size:.65rem;color:#2ea043;font-weight:800;margin-bottom:5px">⚽ WC 2026</div>';
+      html+='<div class="h2h-score-row"><span>'+td1[1]+' '+td1[0]+'</span>';
+      html+='<span style="font-size:1.1rem;font-weight:900;background:#21262d;padding:3px 10px;border-radius:6px">'+(sc?(isH1Home?sc.h+':'+sc.a:sc.a+':'+sc.h):ft.time)+'</span>';
+      html+='<span>'+td2[0]+' '+td2[1]+'</span></div>';
+      html+='<div style="font-size:.65rem;color:#8b949e;text-align:center;margin-top:3px">'+ft.date+' · '+wc26[wc26.length-1]+(s==="live"?' 🔴 LIVE':s==="finished"?' ✅ KT':'')+'</div></div>';
+    }
+    html+=buildH2HHistory(fixtures,code1,code2,td1,td2);
+    el.innerHTML=html;
+  },function(e){
+    var el=document.getElementById("h2hLoading");
+    if(el)el.innerHTML='<div class="empty">Lỗi tải dữ liệu: '+e.message+'</div>';
+  });
+}
+
+function buildH2HHistory(fixtures,code1,code2,td1,td2){
+  var w1=0,w2=0,draws=0;
+  var html='';
+  for(var i=0;i<fixtures.length;i++){
+    var f=fixtures[i];
+    var homeCode=N2C[f.teams.home.name]||"";
+    var awayCode=N2C[f.teams.away.name]||"";
+    var hg=f.goals.home,ag=f.goals.away;
+    if(hg===null||ag===null)continue;
+    // Normalize: is team1 home or away?
+    var t1Home=(homeCode===code1);
+    var t1g=t1Home?hg:ag, t2g=t1Home?ag:hg;
+    if(t1g>t2g)w1++;else if(t2g>t1g)w2++;else draws++;
+  }
+  var total=fixtures.length;
+  if(!total) return '<div class="h2h-result"><div style="font-size:.8rem;color:#8b949e;text-align:center;padding:12px">Chưa có dữ liệu đối đầu gần đây</div></div>';
+
+  var w1pct=Math.round(w1/total*100);
+  var dpct=Math.round(draws/total*100);
+  var w2pct=100-w1pct-dpct;
+
+  html+='<div class="h2h-result">';
+  html+='<div style="display:flex;justify-content:space-between;font-size:.78rem;font-weight:700;margin-bottom:8px">';
+  html+='<span>'+td1[1]+' '+td1[0]+'</span><span style="color:#8b949e">'+total+' trận gần nhất</span><span>'+td2[0]+' '+td2[1]+'</span></div>';
+  html+='<div class="h2h-wdl-label"><span>'+w1+' thắng</span><span>'+draws+' hòa</span><span>'+w2+' thắng</span></div>';
+  html+='<div class="h2h-stat-bar">';
+  if(w1pct>0)html+='<div class="h2h-w" style="width:'+w1pct+'%">'+w1pct+'%</div>';
+  if(dpct>0) html+='<div class="h2h-d" style="width:'+dpct+'%">'+dpct+'%</div>';
+  if(w2pct>0)html+='<div class="h2h-l" style="width:'+w2pct+'%">'+w2pct+'%</div>';
+  html+='</div></div>';
+
+  // Match list
+  html+='<div style="font-size:.7rem;font-weight:700;color:#8b949e;margin:8px 0 5px">📜 5 trận đối đầu gần nhất</div>';
+  for(var i=0;i<fixtures.length;i++){
+    var f=fixtures[i];
+    var hg=f.goals.home,ag=f.goals.away;
+    if(hg===null||ag===null)continue;
+    var homeCode=N2C[f.teams.home.name]||f.teams.home.name;
+    var awayCode=N2C[f.teams.away.name]||f.teams.away.name;
+    var homeTd=T[homeCode]||[f.teams.home.name,"🏳️"];
+    var awayTd=T[awayCode]||[f.teams.away.name,"🏳️"];
+    // Winner highlight from code1's perspective
+    var t1Home=(homeCode===code1);
+    var t1g=t1Home?hg:ag,t2g=t1Home?ag:hg;
+    var winner=t1g>t2g?"team1":t2g>t1g?"team2":"draw";
+    // Date
+    var dStr="";
+    try{var dd=new Date(f.fixture.date);dStr=dd.getFullYear()+"/"+( dd.getMonth()+1)+"/"+dd.getDate();}catch(e){}
+    // Competition
+    var comp=f.league&&f.league.name?f.league.name:"";
+    html+='<div class="h2h-result" style="padding:8px 10px;margin-bottom:5px">';
+    html+='<div class="h2h-score-row">';
+    html+='<span style="'+(winner==="team1"?"color:#2ea043;font-weight:800":winner==="draw"?"color:#e3b341":"opacity:.6")+'">'+homeTd[1]+' '+homeTd[0]+'</span>';
+    html+='<span style="font-size:1rem;font-weight:900;background:#21262d;padding:2px 8px;border-radius:5px">'+hg+' : '+ag+'</span>';
+    html+='<span style="'+(winner==="team2"?"color:#2ea043;font-weight:800":winner==="draw"?"color:#e3b341":"opacity:.6")+'">'+awayTd[0]+' '+awayTd[1]+'</span>';
+    html+='</div>';
+    html+='<div style="font-size:.6rem;color:#8b949e;text-align:center;margin-top:3px">'+dStr+(comp?' · '+comp:'')+'</div>';
+    html+='</div>';
+  }
+  return html;
+}
+
+// ============ FAVORITES ============
+function toggleFav(code){
+  var idx=st.favorites.indexOf(code);
+  if(idx>=0)st.favorites.splice(idx,1);
+  else st.favorites.push(code);
+  save();
+  renderFav();
+  var td=T[code];
+  toast((idx>=0?"💔 Bỏ yêu thích: ":"❤️ Đã thêm: ")+td[0]);
+}
+
+function renderFav(){
+  var html="";
+  var favs=st.favorites||[];
+
+  // Upcoming matches for fav teams
+  var favMatches=[];
+  for(var i=0;i<GM.length;i++){
+    var m=GM[i];
+    if(favs.indexOf(m[2])>=0||favs.indexOf(m[3])>=0)favMatches.push(m);
+  }
+
+  if(favs.length>0){
+    // Next match highlight
+    var nextMatch=null;
+    for(var i=0;i<favMatches.length;i++){if(mst(favMatches[i][1])==="upcoming"||mst(favMatches[i][1])==="live"){nextMatch=favMatches[i];break;}}
+    if(nextMatch){
+      var sc=getSc(nextMatch[0]),ft=fmt(nextMatch[1]),s=mst(nextMatch[1]);
+      var hd=T[nextMatch[2]],ad=T[nextMatch[3]];
+      html+='<div class="fav-next-match">';
+      html+='<div class="fn-label">'+(s==="live"?"🔴 ĐANG DIỄN RA":"⏰ Trận sắp tới")+'</div>';
+      html+='<div class="fn-teams">'+hd[1]+' '+hd[0]+' vs '+ad[0]+' '+ad[1]+'</div>';
+      html+='<div class="fn-meta">'+ft.date+' · '+ft.time+' · '+nextMatch[4]+'</div>';
+      if(sc)html+='<div style="font-size:1.4rem;font-weight:900;margin-top:4px">'+sc.h+' : '+sc.a+'</div>';
+      html+='</div>';
+    }
+
+    // All matches
+    html+='<div class="section-title">📅 Lịch thi đấu đội yêu thích</div>';
+    if(favMatches.length){
+      for(var i=0;i<favMatches.length;i++)html+=matchH(favMatches[i],false);
+    } else {
+      html+='<div class="empty">Chưa có trận nào được lên lịch</div>';
+    }
+
+    // Fav teams info
+    html+='<div class="section-title">❤️ Đội đang theo dõi</div>';
+    for(var f=0;f<favs.length;f++){
+      var code=favs[f],td=T[code];
+      var sq=getSquad(code);
+      html+='<div style="display:flex;align-items:center;gap:10px;background:#161b22;border:1px solid #da3633;border-radius:10px;padding:10px 12px;margin-bottom:6px;cursor:pointer" data-sc="'+code+'" onclick="sqClick(this)">';
+      html+='<span style="font-size:1.8rem">'+td[1]+'</span>';
+      html+='<div style="flex:1"><div style="font-weight:700;font-size:.88rem">'+td[0]+'</div>';
+      if(sq)html+='<div style="font-size:.68rem;color:#8b949e">'+sq.formation+' · HLV: '+sq.coach+'</div>';
+      html+='</div>';
+      html+='<span style="font-size:.75rem;color:#388bfd">Xem đội hình ›</span>';
+      html+='</div>';
+    }
+  }
+
+  // Team picker
+  html+='<div class="section-title">🔍 Chọn đội yêu thích</div>';
+  html+='<p style="font-size:.72rem;color:#8b949e;margin-bottom:10px">Bấm vào đội để thêm/bỏ · Trận có đội yêu thích sẽ nổi bật ❤️</p>';
+  html+='<div class="fav-grid">';
+  var allCodes=Object.keys(T);
+  for(var i=0;i<allCodes.length;i++){
+    var code=allCodes[i],td=T[code];
+    var sel=favs.indexOf(code)>=0;
+    html+='<div class="fav-team-btn'+(sel?' selected':'')+' " data-fc="'+code+'" onclick="favClick(this)">';
+    html+='<span class="fav-heart">❤️</span>';
+    html+='<span class="ft-flag">'+td[1]+'</span>';
+    html+='<span class="ft-name">'+td[0]+'</span>';
+    html+='</div>';
+  }
+  html+='</div>';
+  document.getElementById("content").innerHTML=html;
+}
+
+// ============ TEAM SQUAD MODAL ============
+var curSquadTeam=null,curSquadTab="squad";
+
+function openSquadModal(code){
+  curSquadTeam=code;curSquadTab="squad";
+  var td=T[code]||[code,"🏳️"];
+  var sq=getSquad(code);
+  var modalHTML='<div id="squadModal" class="squad-modal" onclick="closeSquadModal(event)">';
+  modalHTML+='<div class="squad-box" onclick="event.stopPropagation()">';
+  // Header
+  modalHTML+='<div class="squad-header" style="background:linear-gradient(135deg,#1a3a6b,#1a472a)">';
+  modalHTML+='<button class="squad-close" onclick="closeSquadModal()">✕</button>';
+  modalHTML+='<span class="squad-flag">'+td[1]+'</span>';
+  modalHTML+='<div style="font-size:1.1rem;font-weight:800">'+td[0]+'</div>';
+  if(sq)modalHTML+='<div style="font-size:.72rem;color:rgba(255,255,255,.7);margin-top:2px">'+sq.formation+' · HLV: '+sq.coach+'</div>';
+  // Fav button
+  var isFav=st.favorites&&st.favorites.indexOf(code)>=0;
+  modalHTML+='<button data-fc="'+code+'" onclick="favToggleSquad(this)" style="margin-top:8px;padding:5px 14px;background:'+(isFav?"#da3633":"rgba(255,255,255,.1)")+';border:1px solid rgba(255,255,255,.3);border-radius:20px;color:#fff;font-size:.75rem;font-weight:700;cursor:pointer">'+(isFav?"💔 Bỏ yêu thích":"❤️ Thêm yêu thích")+'</button>';
+  modalHTML+='</div>';
+  // Tabs
+  modalHTML+='<div class="squad-tabs">';
+  modalHTML+='<div class="squad-tab active" id="stab-squad" onclick="setSquadTab(this,String.fromCharCode(115,113,117,97,100))">👥 Danh sách</div>';
+  modalHTML+='<div class="squad-tab" id="stab-formation" onclick="setSquadTab(this,String.fromCharCode(102,111,114,109,97,116,105,111,110))">🟩 Sơ đồ</div>';
+  modalHTML+='<div class="squad-tab" id="stab-matches" onclick="setSquadTab(this,String.fromCharCode(109,97,116,99,104,101,115))">📅 Lịch đấu</div>';
+  modalHTML+='</div>';
+  modalHTML+='<div class="squad-body" id="squadBody">'+buildSquadTab("squad",code)+'</div>';
+  modalHTML+='</div></div>';
+  var el=document.createElement("div");
+  el.id="squadModalWrap";
+  el.innerHTML=modalHTML;
+  document.body.appendChild(el);
+  document.body.style.overflow="hidden";
+}
+
+function closeSquadModal(e){
+  if(e&&e.target){var id=e.target.id;if(id!=="squadModal")return;}
+  var el=document.getElementById("squadModalWrap");
+  if(el)el.parentNode.removeChild(el);
+  document.body.style.overflow="";
+}
+
+// setSquadTab merged into new version above
+
+function buildSquadTab(tab,code){
+  var sq=getSquad(code);
+  if(tab==="squad")return buildSquadList(sq,code);
+  if(tab==="formation")return buildFormation(sq,code);
+  return buildTeamMatches(code);
+}
+
+function buildSquadList(sq,code){
+  if(!sq)return'<div class="empty">Chưa có danh sách cầu thủ cho đội này</div>';
+  var positions=["GK","DEF","MID","FWD"];
+  var posNames={GK:"Thủ môn",DEF:"Hậu vệ",MID:"Tiền vệ",FWD:"Tiền đạo"};
+  var html="";
+  for(var p=0;p<positions.length;p++){
+    var pos=positions[p];
+    var players=sq.players.filter(function(pl){return pl.pos===pos;});
+    if(!players.length)continue;
+    html+='<div class="pos-section"><div class="pos-label">'+posNames[pos]+' ('+players.length+')</div>';
+    for(var i=0;i<players.length;i++){
+      var pl=players[i];
+      html+='<div class="squad-player">';
+      html+='<div class="sp-num'+(pos==="GK"?" gk":"")+'">'+pl.n+'</div>';
+      html+='<div style="flex:1"><div class="sp-name">'+pl.name+'</div><div class="sp-club">'+pl.club+'</div></div>';
+      html+='</div>';
+    }
+    html+='</div>';
+  }
+  return html;
+}
+
+function buildFormation(sq,code){
+  if(!sq)return'<div class="empty">Chưa có dữ liệu sơ đồ</div>';
+  var td=T[code]||[code,"🏳️"];
+  var parts=sq.formation.split("-").map(Number);
+  var html='<div style="text-align:center;margin-bottom:8px;font-size:.8rem;color:#8b949e">Sơ đồ chiến thuật dự kiến</div>';
+  html+='<div class="formation-pitch">';
+  // Build rows: GK, DEF line, MID line(s), FWD line
+  var gks=sq.players.filter(function(p){return p.pos==="GK"&&p.n<=11;}).slice(0,1);
+  var defs=sq.players.filter(function(p){return p.pos==="DEF";}).slice(0,parts[0]||4);
+  // Split mids and fwds based on formation
+  var mids=[],fwds=[];
+  var allMid=sq.players.filter(function(p){return p.pos==="MID";});
+  var allFwd=sq.players.filter(function(p){return p.pos==="FWD";});
+  if(parts.length===3){mids=allMid.slice(0,parts[1]);fwds=allFwd.slice(0,parts[2]);}
+  else if(parts.length===4){
+    var m1=allMid.slice(0,parts[1]),m2=allMid.slice(parts[1],parts[1]+parts[2]);
+    fwds=allFwd.slice(0,parts[3]);
+    // Render extra mid row
+    mids=m1;
+    var extraMid=m2;
+  }else{mids=allMid.slice(0,parts[1]||3);fwds=allFwd.slice(0,parts[parts.length-1]||3);}
+
+  function playerNode(pl,isGk){
+    return '<div class="pitch-player"><div class="pp-num'+(isGk?" gkp":"")+'">'+pl.n+'</div><div class="pp-name">'+pl.name.split(" ").pop()+'</div></div>';
+  }
+  function row(players,isGk){
+    var r='<div class="pitch-row">';
+    for(var i=0;i<players.length;i++)r+=playerNode(players[i],isGk||false);
+    r+='</div>';return r;
+  }
+
+  // FWD at top (attack direction), GK at bottom
+  html+=row(fwds,false);
+  if(typeof extraMid!=="undefined"&&extraMid&&extraMid.length)html+=row(extraMid,false);
+  html+=row(mids,false);
+  html+=row(defs,false);
+  html+=row(gks,true);
+  html+='</div>';
+  html+='<div style="text-align:center;font-size:.7rem;color:rgba(255,255,255,.5);margin-top:4px">▲ Hướng tấn công</div>';
+  return html;
+}
+
+function buildTeamMatches(code){
+  var matches=[];
+  for(var i=0;i<GM.length;i++){if(GM[i][2]===code||GM[i][3]===code)matches.push(GM[i]);}
+  if(!matches.length)return'<div class="empty">Không tìm thấy lịch đấu</div>';
+  var html='<div style="padding-top:4px">';
+  for(var i=0;i<matches.length;i++){
+    var m=matches[i],sc=getSc(m[0]),ft=fmt(m[1]),s=mst(m[1]);
+    var isHome=m[2]===code;
+    var oppCode=isHome?m[3]:m[2];
+    var opp=T[oppCode]||[oppCode,"🏳️"];
+    var scoreStr=sc?sc.h+":"+sc.a:"vs";
+    var stBadge=s==="live"?'<span style="color:#da3633;font-weight:800">🔴 LIVE</span>':s==="finished"?'<span style="color:#2ea043">✅</span>':'<span style="color:#8b949e">'+ft.time+'</span>';
+    html+='<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #21262d;font-size:.8rem">';
+    html+='<div style="min-width:60px;font-size:.65rem;color:#8b949e">'+ft.date+'<br>'+stBadge+'</div>';
+    html+='<div style="flex:1;font-weight:600">'+(isHome?"🏠 ":"✈️ ")+opp[1]+" "+opp[0]+'</div>';
+    html+='<div style="font-size:1rem;font-weight:800;min-width:36px;text-align:center">'+(s!=="upcoming"?scoreStr:"-")+'</div>';
+    html+='</div>';
+  }
+  html+='</div>';
+  return html;
+}
+
+// ============ MODAL ============
+var curModal={id:null,hCode:null,aCode:null,tab:"lineup"};
+
+function onMatchClick(el){
+  // Prevent modal when clicking expand button
+  if(window.event&&window.event.target&&window.event.target.className==="match-expand")return;
+  var mid=el.getAttribute("data-mid"),h=el.getAttribute("data-h"),a=el.getAttribute("data-a");
+  var iso=el.getAttribute("data-iso"),city=el.getAttribute("data-city");
+  openMatch(mid,h,a,iso,city);
+}
+
+function openMatch(id,hCode,aCode,iso,city){
+  var sc=getSc(id),s=mst(iso),ft=fmt(iso);
+  var hd=T[hCode]||[hCode,"🏳️"],ad=T[aCode]||[aCode,"🏳️"];
+  document.getElementById("mHFlag").textContent=hd[1];
+  document.getElementById("mHName").textContent=hd[0];
+  document.getElementById("mAFlag").textContent=ad[1];
+  document.getElementById("mAName").textContent=ad[0];
+  var scoreEl=document.getElementById("mScore");
+  if(sc){scoreEl.textContent=sc.h+" : "+sc.a;scoreEl.className="modal-score"+(sc.live?" live-s":"");}
+  else{scoreEl.textContent=ft.time;scoreEl.className="modal-score";}
+  var statusTxt=s==="live"?"🔴 ĐANG DIỄN RA":s==="finished"?"✅ KẾT THÚC":"🕐 "+ft.date+" "+ft.time;
+  document.getElementById("mMeta").textContent=statusTxt+" · "+city;
+  curModal={id:id,hCode:hCode,aCode:aCode,tab:"lineup"};
+  setMTab("lineup");
+  document.getElementById("modal").style.display="flex";
+  document.body.style.overflow="hidden";
+  // Load detail data if not cached or match is live
+  if(!st.matchDetails)st.matchDetails={};
+  if(!st.matchDetails[id]||sc&&sc.live){
+    loadMatchDetail(id);
+  } else {
+    renderModalTab();
+  }
+}
+
+function closeModal(e){
+  if(e&&e.target!==document.getElementById("modal")&&e.type==="click")return;
+  document.getElementById("modal").style.display="none";
+  document.body.style.overflow="";
+}
+
+function setMTab(tab){
+  curModal.tab=tab;
+  var tabs=["lineup","stats","events"];
+  for(var i=0;i<tabs.length;i++)document.getElementById("mtab-"+tabs[i]).classList.toggle("active",tabs[i]===tab);
+  renderModalTab();
+}
+
+function renderModalTab(){
+  var id=curModal.id,det=st.matchDetails&&st.matchDetails[id];
+  var body=document.getElementById("mBody");
+  if(!det){body.innerHTML='<div class="loading-spin">⏳ Đang tải dữ liệu từ API...</div>';return;}
+  if(curModal.tab==="lineup")body.innerHTML=renderLineup(det);
+  else if(curModal.tab==="stats")body.innerHTML=renderMatchStats(det);
+  else body.innerHTML=renderTimeline(det);
+}
+
+function renderLineup(det){
+  var hl=det.lineups&&det.lineups[0],al=det.lineups&&det.lineups[1];
+  if(!hl&&!al)return'<div class="empty">Chưa có đội hình cho trận này</div>';
+  var html='<div class="lineup-wrap">';
+  function teamCol(lineup,code){
+    if(!lineup)return'<div class="lineup-col"><div class="loading-spin">Chưa có</div></div>';
+    var td=T[code]||[code,"🏳️"];
+    var starters=lineup.startXI||[],subs=lineup.substitutes||[];
+    var col='<div class="lineup-col">';
+    col+='<div class="lineup-col-title">'+td[1]+' '+td[0]+'</div>';
+    col+='<div class="formation-badge">'+( lineup.formation||"?")+'</div>';
+    for(var i=0;i<starters.length;i++){
+      var p=starters[i].player;
+      var isGk=p.pos==="G";
+      col+='<div class="player-item"><div class="player-num'+(isGk?" gk":"")+'">'+( p.number||"-")+'</div><div class="player-name">'+p.name+'</div><div class="player-pos">'+( p.pos||"")+'</div></div>';
+    }
+    if(subs.length){
+      col+='<div class="sub-section"><div class="sub-title">Dự bị</div>';
+      for(var i=0;i<subs.length;i++){
+        var p=subs[i].player;
+        col+='<div class="player-item" style="opacity:.65"><div class="player-num">'+( p.number||"-")+'</div><div class="player-name">'+p.name+'</div><div class="player-pos">'+( p.pos||"")+'</div></div>';
+      }
+      col+='</div>';
+    }
+    col+='</div>';
+    return col;
+  }
+  var hCode=curModal.hCode,aCode=curModal.aCode;
+  // Match lineup to correct team
+  var hLineup=null,aLineup=null;
+  if(det.lineups){
+    for(var i=0;i<det.lineups.length;i++){
+      var ln=det.lineups[i];
+      var lcode=N2C[ln.team&&ln.team.name]||"";
+      if(lcode===hCode)hLineup=ln;
+      else aLineup=ln;
+    }
+    if(!hLineup&&det.lineups[0])hLineup=det.lineups[0];
+    if(!aLineup&&det.lineups[1])aLineup=det.lineups[1];
+  }
+  html+=teamCol(hLineup,hCode)+teamCol(aLineup,aCode)+'</div>';
+  // Coach
+  var hCoach=hLineup&&hLineup.coach&&hLineup.coach.name;
+  var aCoach=aLineup&&aLineup.coach&&aLineup.coach.name;
+  if(hCoach||aCoach){
+    html+='<div style="display:flex;gap:10px;margin-top:10px;font-size:.7rem;color:#8b949e">';
+    html+='<div style="flex:1">🎽 HLV: '+(hCoach||"?")+'</div>';
+    html+='<div style="flex:1;text-align:right">🎽 HLV: '+(aCoach||"?")+'</div></div>';
+  }
+  return html;
+}
+
+function renderMatchStats(det){
+  var stats=det.statistics;
+  if(!stats||!stats.length)return'<div class="empty">Chưa có thống kê cho trận này</div>';
+  var hStats={},aStats={};
+  // Find home/away by team code
+  for(var i=0;i<stats.length;i++){
+    var tc=N2C[stats[i].team&&stats[i].team.name]||"";
+    var arr=stats[i].statistics||[];
+    var obj={};for(var j=0;j<arr.length;j++)obj[arr[j].type]=arr[j].value;
+    if(tc===curModal.hCode)hStats=obj;else aStats=obj;
+  }
+  if(!Object.keys(hStats).length&&stats[0]){var arr=stats[0].statistics||[];for(var j=0;j<arr.length;j++)hStats[arr[j].type]=arr[j].value;}
+  if(!Object.keys(aStats).length&&stats[1]){var arr=stats[1].statistics||[];for(var j=0;j<arr.length;j++)aStats[arr[j].type]=arr[j].value;}
+
+  var items=[
+    ["Ball Possession","Kiểm soát bóng",true],
+    ["Total Shots","Tổng cú sút",false],
+    ["Shots on Goal","Sút trúng đích",false],
+    ["Shots off Goal","Sút chệch",false],
+    ["Blocked Shots","Sút bị chặn",false],
+    ["Corner Kicks","Phạt góc",false],
+    ["Fouls","Phạm lỗi",false],
+    ["Yellow Cards","Thẻ vàng",false],
+    ["Red Cards","Thẻ đỏ",false],
+    ["Offsides","Việt vị",false],
+    ["Passes","Tổng đường chuyền",false],
+    ["Passes accurate","Chuyền chính xác",false],
+    ["Goalkeeper Saves","Cứu thua",false]
+  ];
+  var html='';
+  for(var i=0;i<items.length;i++){
+    var key=items[i][0],label=items[i][1],isPct=items[i][2];
+    var hv=hStats[key],av=aStats[key];
+    if(hv===undefined&&av===undefined)continue;
+    hv=hv||0;av=av||0;
+    var hvn=isPct?parseFloat(hv):+hv;
+    var avn=isPct?parseFloat(av):+av;
+    if(isNaN(hvn))hvn=0;if(isNaN(avn))avn=0;
+    var total=hvn+avn;
+    var hPct=total>0?Math.round(hvn/total*100):50;
+    var aPct=100-hPct;
+    html+='<div class="stat-bar-row">';
+    html+='<div class="stat-bar-label"><span>'+hv+'</span><span class="stat-name">'+label+'</span><span>'+av+'</span></div>';
+    html+='<div class="stat-bar-track"><div class="stat-bar-h" style="width:'+hPct+'%"></div><div class="stat-bar-a" style="width:'+aPct+'%"></div></div>';
+    html+='</div>';
+  }
+  if(!html)return'<div class="empty">Chưa có thống kê</div>';
+  var hd=T[curModal.hCode]||[curModal.hCode,"🏳️"];
+  var ad=T[curModal.aCode]||[curModal.aCode,"🏳️"];
+  html='<div style="display:flex;justify-content:space-between;font-size:.72rem;font-weight:700;margin-bottom:10px"><span style="color:#2ea043">'+hd[1]+' '+hd[0]+'</span><span style="color:#388bfd">'+ad[0]+' '+ad[1]+'</span></div>'+html;
+  return html;
+}
+
+function renderTimeline(det){
+  var evts=det.events;
+  if(!evts||!evts.length){
+    // fallback to cached events
+    var cached=st.events&&st.events[curModal.id];
+    if(!cached||!cached.length)return'<div class="empty">Chưa có diễn biến trận</div>';
+    evts=cached.map(function(e){return{time:{elapsed:e.time},type:e.type,detail:e.detail,player:{name:e.player},team:{name:e.team},assist:{name:e.assist||""}};});
+  }
+  var hd=T[curModal.hCode]||[curModal.hCode,"🏳️"];
+  var ad=T[curModal.aCode]||[curModal.aCode,"🏳️"];
+  var html='<div class="timeline">';
+  for(var i=0;i<evts.length;i++){
+    var e=evts[i];
+    var tCode=N2C[e.team&&e.team.name]||e.team&&e.team.name||"";
+    var isHome=tCode===curModal.hCode;
+    var dotClass="",icon="",desc="";
+    if(e.type==="Goal"){
+      dotClass="goal";
+      if(e.detail==="Own Goal"){icon="⚽(OG) ";desc="<b>"+e.player.name+"</b> (phản lưới nhà)";}
+      else if(e.detail==="Penalty"){icon="⚽(P) ";desc="<b>"+e.player.name+"</b> (penalty)"+(e.assist&&e.assist.name?" · "+e.assist.name:"");}
+      else{icon="⚽ ";desc="<b>"+e.player.name+"</b>"+(e.assist&&e.assist.name?" 🎯 "+e.assist.name:"");}
+    } else if(e.type==="Card"){
+      if(e.detail==="Yellow Card"){dotClass="ycard";icon='<span class="yc"></span> ';}
+      else if(e.detail==="Red Card"||e.detail==="Yellow Red Card"){dotClass="rcard";icon='<span class="rc"></span> ';}
+      desc="<b>"+e.player.name+"</b>";
+    } else if(e.type==="subst"){
+      dotClass="sub";icon="🔄 ";
+      desc="▲ <b>"+e.player.name+"</b>"+(e.assist&&e.assist.name?" ▼ "+e.assist.name:"");
+    } else continue;
+    var teamFlag=isHome?hd[1]:ad[1];
+    html+='<div class="tl-item">';
+    html+='<div class="tl-time">'+e.time.elapsed+"'"+(e.time.extra?"+"+e.time.extra:"")+'</div>';
+    html+='<div class="tl-dot '+dotClass+'"></div>';
+    html+='<div class="tl-content">'+teamFlag+' '+icon+desc+'</div>';
+    html+='</div>';
+  }
+  html+='</div>';
+  return html;
+}
+
+function loadMatchDetail(id){
+  if(!LID)return;
+  // Find fixture id from API cache
+  var fixtureId=st.fixtureIds&&st.fixtureIds[id];
+  if(!fixtureId){document.getElementById("mBody").innerHTML='<div class="empty">Chưa sync API · Nhấn badge để đồng bộ trước</div>';return;}
+  document.getElementById("mBody").innerHTML='<div class="loading-spin">⏳ Đang tải đội hình & thống kê...</div>';
+  xhrFetch("fixtures?id="+fixtureId+"&lineups=true&statistics=true",curPI,function(d){
+    if(!d.response||!d.response.length){document.getElementById("mBody").innerHTML='<div class="empty">Không có dữ liệu</div>';return;}
+    var f=d.response[0];
+    if(!st.matchDetails)st.matchDetails={};
+    st.matchDetails[id]={
+      lineups:f.lineups||[],
+      statistics:f.statistics||[],
+      events:f.events||[]
+    };
+    save();
+    renderModalTab();
+  },function(e){
+    document.getElementById("mBody").innerHTML='<div class="empty">Lỗi tải dữ liệu: '+e.message+'</div>';
+  });
+}
+
+// ============ CLOCK ============
+function updateClock(){
+  var d=new Date();
+  var h=("0"+d.getHours()).slice(-2),m=("0"+d.getMinutes()).slice(-2),s=("0"+d.getSeconds()).slice(-2);
+  try{
+    var opt={timeZone:"Asia/Ho_Chi_Minh",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false};
+    var str=d.toLocaleTimeString("vi-VN",opt);
+    document.getElementById("clock").textContent="🇻🇳 "+str;
+  }catch(e){
+    document.getElementById("clock").textContent="🇻🇳 "+h+":"+m+":"+s;
+  }
+}
+
+updateClock();updateCountdown();try{rerender();}catch(e){setTimeout(rerender,100);}
+setInterval(updateClock,1000);
+setInterval(updateCountdown,1000);
+setInterval(function(){if(view==="upcoming"||view==="groups")rerender();},30000);
+setInterval(function(){if(!syncing)syncAPI();},60000);
+setTimeout(syncAPI,800);
+</script>
+
+<!-- H2H MODAL -->
+<div id="h2hModal" class="h2h-modal" style="display:none" onclick="closeH2H(event)">
+  <div class="h2h-box" onclick="event.stopPropagation()">
+    <div class="h2h-header">
+      <span style="font-size:1rem;font-weight:800">⚔️ Đối đầu lịch sử</span>
+      <button class="h2h-close" onclick="closeH2H()">✕</button>
+    </div>
+    <div class="h2h-body">
+      <div class="h2h-picker">
+        <div class="h2h-pick-col">
+          <div class="h2h-pick-label">Đội 1</div>
+          <div id="h2hTeam1Pick" style="max-height:220px;overflow-y:auto"></div>
+        </div>
+        <div class="h2h-pick-col">
+          <div class="h2h-pick-label">Đội 2</div>
+          <div id="h2hTeam2Pick" style="max-height:220px;overflow-y:auto"></div>
+        </div>
+      </div>
+      <div id="h2hResult"></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
